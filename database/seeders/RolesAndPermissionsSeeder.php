@@ -22,6 +22,9 @@ class RolesAndPermissionsSeeder extends Seeder
             Permission::findOrCreate($permission->value, 'web');
         }
 
+        // Model events may be muted (WithoutModelEvents), so flush the cache manually.
+        app(PermissionRegistrar::class)->forgetCachedPermissions();
+
         foreach (RoleEnum::cases() as $roleEnum) {
             Role::findOrCreate($roleEnum->value, 'web')->syncPermissions(
                 array_map(fn (PermissionEnum $permission) => $permission->value, $roleEnum->permissions()),
