@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\BookerController;
 use App\Http\Controllers\Admin\BrandController;
+use App\Http\Controllers\Admin\InventoryController;
 use App\Http\Controllers\Admin\LookupController;
 use App\Http\Controllers\Admin\ProductController;
 use App\Http\Controllers\Admin\SupplierController;
@@ -21,4 +22,10 @@ Route::middleware(['auth', 'verified'])->prefix('admin')->name('admin.')->group(
     Route::delete('lookups/categories/{category}', [LookupController::class, 'destroyCategory'])->name('lookups.categories.destroy');
     Route::post('lookups/units', [LookupController::class, 'storeUnit'])->name('lookups.units.store');
     Route::delete('lookups/units/{unit}', [LookupController::class, 'destroyUnit'])->name('lookups.units.destroy');
+
+    // Inventory
+    Route::get('inventory', [InventoryController::class, 'index'])->name('inventory.index');
+    Route::get('inventory/movements', [InventoryController::class, 'movements'])->name('inventory.movements');
+    Route::post('inventory/open-box', [InventoryController::class, 'openBox'])->name('inventory.open-box');
+    Route::post('inventory/{product}/adjust', [InventoryController::class, 'adjust'])->name('inventory.adjust');
 });

@@ -51,6 +51,8 @@ class ProductController extends Controller
     {
         Gate::authorize('delete', $product);
 
+        abort_if($product->stockMovements()->exists(), 409, __('This product has stock history. Deactivate it instead.'));
+
         $product->delete();
 
         return response()->noContent();

@@ -78,6 +78,12 @@ class ProductController extends Controller
     {
         Gate::authorize('delete', $product);
 
+        if ($product->stockMovements()->exists()) {
+            Inertia::flash('toast', ['type' => 'error', 'message' => __('This product has stock history. Deactivate it instead.')]);
+
+            return back();
+        }
+
         $product->delete();
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __(':name was removed.', ['name' => $product->name])]);

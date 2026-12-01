@@ -7,6 +7,7 @@ import {
     Tags,
     Truck,
     Users,
+    Warehouse,
 } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import { NavMain } from '@/components/nav-main';
@@ -24,6 +25,7 @@ import { useCan } from '@/hooks/use-can';
 import { dashboard } from '@/routes';
 import { index as bookersIndex } from '@/routes/admin/bookers';
 import { index as brandsIndex } from '@/routes/admin/brands';
+import { index as inventoryIndex } from '@/routes/admin/inventory';
 import { index as lookupsIndex } from '@/routes/admin/lookups';
 import { index as productsIndex } from '@/routes/admin/products';
 import { index as suppliersIndex } from '@/routes/admin/suppliers';
@@ -38,6 +40,12 @@ const navGroups: NavGroup[] = [
                 title: 'Dashboard',
                 href: dashboard(),
                 icon: LayoutGrid,
+            },
+            {
+                title: 'Inventory',
+                href: inventoryIndex(),
+                icon: Warehouse,
+                permission: 'reports.stock',
             },
         ],
     },
