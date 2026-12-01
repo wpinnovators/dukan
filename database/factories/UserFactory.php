@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Enums\Role;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
@@ -28,12 +29,40 @@ class UserFactory extends Factory
             'name' => fake()->name(),
             'email' => fake()->unique()->safeEmail(),
             'email_verified_at' => now(),
+            'phone' => fake()->unique()->numerify('03#########'),
+            'is_active' => true,
             'password' => static::$password ??= Hash::make('password'),
             'remember_token' => Str::random(10),
             'two_factor_secret' => null,
             'two_factor_recovery_codes' => null,
             'two_factor_confirmed_at' => null,
         ];
+    }
+
+    /**
+     * Give the user the administrator role.
+     */
+    public function administrator(): static
+    {
+        return $this->afterCreating(fn (User $user) => $user->assignRole(Role::Administrator->value));
+    }
+
+    /**
+     * Give the user the salesman role.
+     */
+    public function salesman(): static
+    {
+        return $this->afterCreating(fn (User $user) => $user->assignRole(Role::Salesman->value));
+    }
+
+    /**
+     * Indicate that the user account is deactivated.
+     */
+    public function inactive(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'is_active' => false,
+        ]);
     }
 
     /**

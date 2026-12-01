@@ -2,6 +2,8 @@ export type User = {
     id: number;
     name: string;
     email: string;
+    phone?: string | null;
+    is_active?: boolean;
     avatar?: string;
     email_verified_at: string | null;
     two_factor_enabled?: boolean;
@@ -12,6 +14,20 @@ export type User = {
 
 export type Auth = {
     user: User;
+    role: string | null;
+    permissions: string[];
+};
+
+/** A staff account as returned by UserResource. */
+export type StaffUser = {
+    id: number;
+    name: string;
+    email: string | null;
+    phone: string | null;
+    is_active: boolean;
+    role: string | null;
+    permissions: string[];
+    created_at: string | null;
 };
 
 export type Passkey = {
