@@ -1,5 +1,13 @@
 import { Link } from '@inertiajs/react';
-import { LayoutGrid, Users } from 'lucide-react';
+import {
+    ClipboardList,
+    LayoutGrid,
+    Package,
+    Shapes,
+    Tags,
+    Truck,
+    Users,
+} from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import { NavMain } from '@/components/nav-main';
 import { NavUser } from '@/components/nav-user';
@@ -14,6 +22,11 @@ import {
 } from '@/components/ui/sidebar';
 import { useCan } from '@/hooks/use-can';
 import { dashboard } from '@/routes';
+import { index as bookersIndex } from '@/routes/admin/bookers';
+import { index as brandsIndex } from '@/routes/admin/brands';
+import { index as lookupsIndex } from '@/routes/admin/lookups';
+import { index as productsIndex } from '@/routes/admin/products';
+import { index as suppliersIndex } from '@/routes/admin/suppliers';
 import { index as usersIndex } from '@/routes/admin/users';
 import type { NavGroup } from '@/types';
 
@@ -25,6 +38,20 @@ const navGroups: NavGroup[] = [
                 title: 'Dashboard',
                 href: dashboard(),
                 icon: LayoutGrid,
+            },
+        ],
+    },
+    {
+        label: 'Catalog',
+        items: [
+            { title: 'Products', href: productsIndex(), icon: Package },
+            { title: 'Brands', href: brandsIndex(), icon: Tags },
+            { title: 'Bookers', href: bookersIndex(), icon: ClipboardList },
+            { title: 'Suppliers', href: suppliersIndex(), icon: Truck },
+            {
+                title: 'Categories & units',
+                href: lookupsIndex(),
+                icon: Shapes,
             },
         ],
     },

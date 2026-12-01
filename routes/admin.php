@@ -1,8 +1,24 @@
 <?php
 
+use App\Http\Controllers\Admin\BookerController;
+use App\Http\Controllers\Admin\BrandController;
+use App\Http\Controllers\Admin\LookupController;
+use App\Http\Controllers\Admin\ProductController;
+use App\Http\Controllers\Admin\SupplierController;
 use App\Http\Controllers\Admin\UserController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['auth', 'verified'])->prefix('admin')->name('admin.')->group(function () {
     Route::resource('users', UserController::class)->except('show');
+
+    // Catalog
+    Route::resource('brands', BrandController::class)->except('show');
+    Route::resource('bookers', BookerController::class)->except('show');
+    Route::resource('suppliers', SupplierController::class)->except('show');
+    Route::resource('products', ProductController::class)->except('show');
+    Route::get('lookups', [LookupController::class, 'index'])->name('lookups.index');
+    Route::post('lookups/categories', [LookupController::class, 'storeCategory'])->name('lookups.categories.store');
+    Route::delete('lookups/categories/{category}', [LookupController::class, 'destroyCategory'])->name('lookups.categories.destroy');
+    Route::post('lookups/units', [LookupController::class, 'storeUnit'])->name('lookups.units.store');
+    Route::delete('lookups/units/{unit}', [LookupController::class, 'destroyUnit'])->name('lookups.units.destroy');
 });
