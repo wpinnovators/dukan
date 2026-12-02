@@ -1,5 +1,6 @@
 import { Link } from '@inertiajs/react';
 import {
+    BookUser,
     ClipboardList,
     LayoutGrid,
     ListChecks,
@@ -31,6 +32,7 @@ import { index as bookersIndex } from '@/routes/admin/bookers';
 import { index as brandsIndex } from '@/routes/admin/brands';
 import { index as deliveriesIndex } from '@/routes/admin/deliveries';
 import { index as inventoryIndex } from '@/routes/admin/inventory';
+import { index as khataIndex } from '@/routes/admin/khata';
 import { index as payablesIndex } from '@/routes/admin/payables';
 import { index as ordersIndex } from '@/routes/admin/purchase-orders';
 import { reorder as reorderReport } from '@/routes/admin/reports';
@@ -54,6 +56,12 @@ const navGroups: NavGroup[] = [
                 href: inventoryIndex(),
                 icon: Warehouse,
                 permission: 'reports.stock',
+            },
+            {
+                title: 'Khata',
+                href: khataIndex(),
+                icon: BookUser,
+                permission: 'khata.manage',
             },
         ],
     },

@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\BookerController;
 use App\Http\Controllers\Admin\BrandController;
 use App\Http\Controllers\Admin\DeliveryController;
 use App\Http\Controllers\Admin\InventoryController;
+use App\Http\Controllers\Admin\KhataController;
 use App\Http\Controllers\Admin\LookupController;
 use App\Http\Controllers\Admin\PayableController;
 use App\Http\Controllers\Admin\ProductController;
@@ -40,6 +41,11 @@ Route::middleware(['auth', 'verified'])->prefix('admin')->name('admin.')->group(
     Route::get('payables', [PayableController::class, 'index'])->name('payables.index');
     Route::get('payables/{brand}', [PayableController::class, 'show'])->name('payables.show');
     Route::post('payables/{brand}', [PayableController::class, 'store'])->name('payables.store');
+
+    // Khata
+    Route::resource('khata', KhataController::class)->parameters(['khata' => 'khata_account']);
+    Route::post('khata/{khata_account}/entries', [KhataController::class, 'storeEntry'])->name('khata.entries.store');
+    Route::delete('khata-entries/{khata_entry}', [KhataController::class, 'destroyEntry'])->name('khata.entries.destroy');
 
     // Reports
     Route::get('reports/reorder', ReorderReportController::class)->name('reports.reorder');

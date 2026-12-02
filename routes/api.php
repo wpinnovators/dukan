@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\V1\BrandController;
 use App\Http\Controllers\Api\V1\CategoryController;
 use App\Http\Controllers\Api\V1\DeliveryController;
 use App\Http\Controllers\Api\V1\InventoryController;
+use App\Http\Controllers\Api\V1\KhataAccountController;
 use App\Http\Controllers\Api\V1\PayableController;
 use App\Http\Controllers\Api\V1\ProductController;
 use App\Http\Controllers\Api\V1\PurchaseOrderController;
@@ -48,6 +49,13 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
         Route::get('payables', [PayableController::class, 'index'])->name('payables.index');
         Route::get('brands/{brand}/ledger', [PayableController::class, 'ledger'])->name('payables.ledger');
         Route::post('brands/{brand}/ledger', [PayableController::class, 'store'])->name('payables.store');
+
+        // Khata
+        Route::get('khata-accounts/due', [KhataAccountController::class, 'due'])->name('khata.due');
+        Route::apiResource('khata-accounts', KhataAccountController::class);
+        Route::get('khata-accounts/{khata_account}/entries', [KhataAccountController::class, 'entries'])->name('khata.entries.index');
+        Route::post('khata-accounts/{khata_account}/entries', [KhataAccountController::class, 'storeEntry'])->name('khata.entries.store');
+        Route::delete('khata-entries/{khata_entry}', [KhataAccountController::class, 'destroyEntry'])->name('khata.entries.destroy');
 
         // Reports
         Route::get('reports/reorder', [ReportController::class, 'reorder'])->name('reports.reorder');
