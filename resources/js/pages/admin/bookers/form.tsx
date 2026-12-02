@@ -1,10 +1,12 @@
-import { Form, Head } from '@inertiajs/react';
+import { Form } from '@inertiajs/react';
 import BookerController from '@/actions/App/Http/Controllers/Admin/BookerController';
 import CheckboxGroup from '@/components/admin/checkbox-group';
 import FormField from '@/components/admin/form-field';
+import FormPage, {
+    FormActions,
+    FormSection,
+} from '@/components/admin/form-page';
 import OptionSelect, { activeOptions } from '@/components/admin/option-select';
-import Heading from '@/components/heading';
-import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { WEEKDAYS } from '@/lib/format';
 import { index } from '@/routes/admin/bookers';
@@ -17,47 +19,53 @@ export default function BookerForm({
     booker: Booker | null;
     brands: Option[];
 }) {
-    const title = record ? `Edit ${record.name}` : 'Add booker';
-
     return (
-        <>
-            <Head title={title} />
-            <div className="flex max-w-2xl flex-1 flex-col gap-4 p-4">
-                <Heading title={title} />
-                <Form
-                    {...(record
-                        ? BookerController.update.form(record.id)
-                        : BookerController.store.form())}
-                    className="space-y-6"
-                >
-                    {({ processing, errors }) => (
-                        <>
-                            <div className="grid gap-6 sm:grid-cols-2">
-                                <FormField
-                                    label="Name"
-                                    htmlFor="name"
-                                    error={errors.name}
-                                >
-                                    <Input
-                                        id="name"
-                                        name="name"
-                                        defaultValue={record?.name}
-                                        required
-                                    />
-                                </FormField>
-                                <FormField
-                                    label="Phone"
-                                    htmlFor="phone"
-                                    error={errors.phone}
-                                >
-                                    <Input
-                                        id="phone"
-                                        name="phone"
-                                        inputMode="tel"
-                                        defaultValue={record?.phone ?? ''}
-                                    />
-                                </FormField>
-                            </div>
+        <FormPage
+            title={record ? `Edit ${record.name}` : 'Add booker'}
+            width="lg"
+            breadcrumbs={[
+                { title: 'Bookers', href: index() },
+                {
+                    title: record ? record.name : 'Add booker',
+                    href: record
+                        ? BookerController.edit(record.id)
+                        : BookerController.create(),
+                },
+            ]}
+        >
+            <Form
+                {...(record
+                    ? BookerController.update.form(record.id)
+                    : BookerController.store.form())}
+            >
+                {({ processing, errors }) => (
+                    <>
+                        <FormSection title="Contact">
+                            <FormField
+                                label="Name"
+                                htmlFor="name"
+                                error={errors.name}
+                            >
+                                <Input
+                                    id="name"
+                                    name="name"
+                                    defaultValue={record?.name}
+                                    required
+                                />
+                            </FormField>
+                            <FormField
+                                label="Phone"
+                                htmlFor="phone"
+                                error={errors.phone}
+                            >
+                                <Input
+                                    id="phone"
+                                    name="phone"
+                                    inputMode="tel"
+                                    placeholder="03001234567"
+                                    defaultValue={record?.phone ?? ''}
+                                />
+                            </FormField>
                             <FormField
                                 label="Distributor / company"
                                 htmlFor="company"
@@ -67,44 +75,6 @@ export default function BookerForm({
                                     id="company"
                                     name="company"
                                     defaultValue={record?.company ?? ''}
-                                />
-                            </FormField>
-                            <FormField
-                                label="Visit days"
-                                error={errors.visit_days}
-                                hint="The weekdays this booker comes to take orders."
-                            >
-                                <CheckboxGroup
-                                    name="visit_days"
-                                    columns={7}
-                                    options={WEEKDAYS.map((day, i) => ({
-                                        value: String(i),
-                                        label: day.slice(0, 3),
-                                    }))}
-                                    defaultValues={(
-                                        record?.visit_days ?? []
-                                    ).map(String)}
-                                />
-                            </FormField>
-                            <FormField label="Brands" error={errors.brand_ids}>
-                                <CheckboxGroup
-                                    name="brand_ids"
-                                    columns={3}
-                                    options={brands}
-                                    defaultValues={(record?.brands ?? []).map(
-                                        (b) => String(b.id),
-                                    )}
-                                />
-                            </FormField>
-                            <FormField
-                                label="Notes"
-                                htmlFor="notes"
-                                error={errors.notes}
-                            >
-                                <Input
-                                    id="notes"
-                                    name="notes"
-                                    defaultValue={record?.notes ?? ''}
                                 />
                             </FormField>
                             <FormField
@@ -120,17 +90,70 @@ export default function BookerForm({
                                     }
                                 />
                             </FormField>
-                            <Button disabled={processing}>
-                                {record ? 'Save changes' : 'Add booker'}
-                            </Button>
-                        </>
-                    )}
-                </Form>
-            </div>
-        </>
+                        </FormSection>
+                        <FormSection
+                            title="Visit days"
+                            description="The weekdays this booker comes to take orders. Used for the “What to order” list."
+                            columns={1}
+                        >
+                            <FormField
+                                label="Visit days"
+                                error={errors.visit_days}
+                            >
+                                <CheckboxGroup
+                                    name="visit_days"
+                                    columns={7}
+                                    options={WEEKDAYS.map((day, i) => ({
+                                        value: String(i),
+                                        label: day.slice(0, 3),
+                                    }))}
+                                    defaultValues={(
+                                        record?.visit_days ?? []
+                                    ).map(String)}
+                                />
+                            </FormField>
+                        </FormSection>
+                        <FormSection
+                            title="Brands"
+                            description="Only these brands' products can be ordered from this booker."
+                            columns={1}
+                        >
+                            <FormField
+                                label="Brands"
+                                hideLabel
+                                error={errors.brand_ids}
+                            >
+                                <CheckboxGroup
+                                    name="brand_ids"
+                                    columns={3}
+                                    options={brands}
+                                    defaultValues={(record?.brands ?? []).map(
+                                        (b) => String(b.id),
+                                    )}
+                                />
+                            </FormField>
+                        </FormSection>
+                        <FormSection columns={1}>
+                            <FormField
+                                label="Notes"
+                                htmlFor="notes"
+                                error={errors.notes}
+                            >
+                                <Input
+                                    id="notes"
+                                    name="notes"
+                                    defaultValue={record?.notes ?? ''}
+                                />
+                            </FormField>
+                        </FormSection>
+                        <FormActions
+                            cancelHref={index()}
+                            submitLabel={record ? 'Save changes' : 'Add booker'}
+                            processing={processing}
+                        />
+                    </>
+                )}
+            </Form>
+        </FormPage>
     );
 }
-
-BookerForm.layout = {
-    breadcrumbs: [{ title: 'Bookers', href: index() }],
-};

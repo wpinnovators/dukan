@@ -1,17 +1,12 @@
-import { Form, Head } from '@inertiajs/react';
+import { Form } from '@inertiajs/react';
 import UserController from '@/actions/App/Http/Controllers/Admin/UserController';
-import Heading from '@/components/heading';
-import InputError from '@/components/input-error';
-import { Button } from '@/components/ui/button';
+import FormField from '@/components/admin/form-field';
+import FormPage, {
+    FormActions,
+    FormSection,
+} from '@/components/admin/form-page';
+import OptionSelect, { activeOptions } from '@/components/admin/option-select';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-} from '@/components/ui/select';
 import { index } from '@/routes/admin/users';
 import type { Option, StaffUser } from '@/types';
 
@@ -22,134 +17,123 @@ export default function UserForm({
     user: StaffUser | null;
     roles: Option[];
 }) {
-    const isEdit = user !== null;
-    const formProps = isEdit
-        ? UserController.update.form(user.id)
-        : UserController.store.form();
+    const title = user ? `Edit ${user.name}` : 'Add user';
 
     return (
-        <>
-            <Head title={isEdit ? `Edit ${user.name}` : 'Add user'} />
-            <div className="flex max-w-xl flex-1 flex-col gap-4 p-4">
-                <Heading
-                    title={isEdit ? `Edit ${user.name}` : 'Add user'}
-                    description="Salesmen sign in to the mobile app with their phone or email."
-                />
-
-                <Form {...formProps} className="space-y-6">
-                    {({ processing, errors }) => (
-                        <>
-                            <div className="grid gap-2">
-                                <Label htmlFor="name">Name</Label>
+        <FormPage
+            title={title}
+            description="Salesmen sign in to the mobile app with their phone or email."
+            breadcrumbs={[
+                { title: 'Users', href: index() },
+                {
+                    title: user ? user.name : 'Add user',
+                    href: user
+                        ? UserController.edit(user.id)
+                        : UserController.create(),
+                },
+            ]}
+        >
+            <Form
+                {...(user
+                    ? UserController.update.form(user.id)
+                    : UserController.store.form())}
+            >
+                {({ processing, errors }) => (
+                    <>
+                        <FormSection title="Profile">
+                            <FormField
+                                label="Full name"
+                                htmlFor="name"
+                                error={errors.name}
+                                className="md:col-span-2"
+                            >
                                 <Input
                                     id="name"
                                     name="name"
                                     defaultValue={user?.name}
                                     required
                                 />
-                                <InputError message={errors.name} />
-                            </div>
-
-                            <div className="grid gap-2 sm:grid-cols-2">
-                                <div className="grid gap-2">
-                                    <Label htmlFor="phone">Phone</Label>
-                                    <Input
-                                        id="phone"
-                                        name="phone"
-                                        inputMode="tel"
-                                        placeholder="03001234567"
-                                        defaultValue={user?.phone ?? ''}
-                                    />
-                                    <InputError message={errors.phone} />
-                                </div>
-                                <div className="grid gap-2">
-                                    <Label htmlFor="email">Email</Label>
-                                    <Input
-                                        id="email"
-                                        name="email"
-                                        type="email"
-                                        defaultValue={user?.email ?? ''}
-                                    />
-                                    <InputError message={errors.email} />
-                                </div>
-                            </div>
-
-                            <div className="grid gap-2 sm:grid-cols-2">
-                                <div className="grid gap-2">
-                                    <Label htmlFor="role">Role</Label>
-                                    <Select
-                                        name="role"
-                                        defaultValue={user?.role ?? 'salesman'}
-                                    >
-                                        <SelectTrigger id="role">
-                                            <SelectValue />
-                                        </SelectTrigger>
-                                        <SelectContent>
-                                            {roles.map((role) => (
-                                                <SelectItem
-                                                    key={role.value}
-                                                    value={role.value}
-                                                >
-                                                    {role.label}
-                                                </SelectItem>
-                                            ))}
-                                        </SelectContent>
-                                    </Select>
-                                    <InputError message={errors.role} />
-                                </div>
-                                <div className="grid gap-2">
-                                    <Label htmlFor="is_active">Status</Label>
-                                    <Select
-                                        name="is_active"
-                                        defaultValue={
-                                            user?.is_active === false
-                                                ? '0'
-                                                : '1'
-                                        }
-                                    >
-                                        <SelectTrigger id="is_active">
-                                            <SelectValue />
-                                        </SelectTrigger>
-                                        <SelectContent>
-                                            <SelectItem value="1">
-                                                Active
-                                            </SelectItem>
-                                            <SelectItem value="0">
-                                                Inactive
-                                            </SelectItem>
-                                        </SelectContent>
-                                    </Select>
-                                    <InputError message={errors.is_active} />
-                                </div>
-                            </div>
-
-                            <div className="grid gap-2">
-                                <Label htmlFor="password">
-                                    {isEdit
-                                        ? 'New password (leave blank to keep)'
-                                        : 'Password'}
-                                </Label>
+                            </FormField>
+                            <FormField
+                                label="Phone"
+                                htmlFor="phone"
+                                error={errors.phone}
+                                hint="Used to sign in to the mobile app."
+                            >
+                                <Input
+                                    id="phone"
+                                    name="phone"
+                                    inputMode="tel"
+                                    placeholder="03001234567"
+                                    defaultValue={user?.phone ?? ''}
+                                />
+                            </FormField>
+                            <FormField
+                                label="Email"
+                                htmlFor="email"
+                                error={errors.email}
+                                hint="Needed to sign in to this admin panel."
+                            >
+                                <Input
+                                    id="email"
+                                    name="email"
+                                    type="email"
+                                    defaultValue={user?.email ?? ''}
+                                />
+                            </FormField>
+                        </FormSection>
+                        <FormSection title="Access">
+                            <FormField
+                                label="Role"
+                                htmlFor="role"
+                                error={errors.role}
+                            >
+                                <OptionSelect
+                                    name="role"
+                                    options={roles}
+                                    defaultValue={user?.role ?? 'salesman'}
+                                />
+                            </FormField>
+                            <FormField
+                                label="Status"
+                                htmlFor="is_active"
+                                error={errors.is_active}
+                            >
+                                <OptionSelect
+                                    name="is_active"
+                                    options={activeOptions}
+                                    defaultValue={
+                                        user?.is_active === false ? '0' : '1'
+                                    }
+                                />
+                            </FormField>
+                            <FormField
+                                label={user ? 'New password' : 'Password'}
+                                htmlFor="password"
+                                error={errors.password}
+                                hint={
+                                    user
+                                        ? 'Leave blank to keep the current password.'
+                                        : undefined
+                                }
+                            >
                                 <Input
                                     id="password"
                                     name="password"
                                     type="password"
                                     autoComplete="new-password"
-                                    required={!isEdit}
+                                    required={!user}
                                 />
-                                <InputError message={errors.password} />
-                            </div>
-
-                            <Button disabled={processing}>
-                                {isEdit ? 'Save changes' : 'Add user'}
-                            </Button>
-                        </>
-                    )}
-                </Form>
-            </div>
-        </>
+                            </FormField>
+                        </FormSection>
+                        <FormActions
+                            cancelHref={index()}
+                            submitLabel={user ? 'Save changes' : 'Add user'}
+                            processing={processing}
+                        />
+                    </>
+                )}
+            </Form>
+        </FormPage>
     );
 }
-
-UserForm.layout = {
-    breadcrumbs: [{ title: 'Users', href: index() }],
-};

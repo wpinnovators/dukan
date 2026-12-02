@@ -14,6 +14,7 @@ use App\Http\Resources\KhataAccountResource;
 use App\Http\Resources\KhataEntryResource;
 use App\Models\KhataAccount;
 use App\Models\KhataEntry;
+use App\Support\ListingStats;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -35,10 +36,11 @@ class KhataController extends Controller
                 ->search($search)
                 ->orderBy('first_name')
                 ->orderBy('id')
-                ->paginate(25)
+                ->paginate($this->perPage($request))
                 ->withQueryString()
                 ->through(fn (KhataAccount $account) => (new KhataAccountResource($account))->resolve()),
             'filters' => ['search' => $search],
+            'stats' => ListingStats::khata($lists['due_soon']->count(), $lists['overdue']->count()),
             'dueSoon' => KhataAccountResource::collection($lists['due_soon'])->resolve(),
             'overdue' => KhataAccountResource::collection($lists['overdue'])->resolve(),
         ]);
@@ -60,7 +62,7 @@ class KhataController extends Controller
         return to_route('admin.khata.show', $account);
     }
 
-    public function show(int $khataAccount): Response
+    public function show(Request $request, int $khataAccount): Response
     {
         $account = KhataAccount::query()->withBalance()->findOrFail($khataAccount);
 
@@ -68,7 +70,7 @@ class KhataController extends Controller
 
         return Inertia::render('admin/khata/show', [
             'account' => (new KhataAccountResource($account))->resolve(),
-            'entries' => $account->entries()->with('user')->orderByDesc('entry_date')->orderByDesc('id')->paginate(50)
+            'entries' => $account->entries()->with('user')->orderByDesc('entry_date')->orderByDesc('id')->paginate($this->perPage($request, 50))
                 ->through(fn (KhataEntry $entry) => (new KhataEntryResource($entry))->resolve()),
             'methods' => collect(PaymentMethod::cases())->map(fn (PaymentMethod $method) => ['value' => $method->value, 'label' => $method->label()])->all(),
         ]);

@@ -8,6 +8,7 @@ use App\Http\Requests\Catalog\BookerRequest;
 use App\Http\Resources\BookerResource;
 use App\Models\Booker;
 use App\Models\Brand;
+use App\Support\ListingStats;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -27,10 +28,11 @@ class BookerController extends Controller
                 ->search($search)
                 ->with('brands')
                 ->orderBy('name')
-                ->paginate(25)
+                ->paginate($this->perPage($request))
                 ->withQueryString()
                 ->through(fn (Booker $booker) => (new BookerResource($booker))->resolve()),
             'filters' => ['search' => $search],
+            'stats' => ListingStats::bookers(),
         ]);
     }
 

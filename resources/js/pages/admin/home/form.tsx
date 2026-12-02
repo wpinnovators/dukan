@@ -1,8 +1,11 @@
-import { Head, useForm } from '@inertiajs/react';
+import { useForm } from '@inertiajs/react';
 import { Plus, Trash2 } from 'lucide-react';
 import HomeExpenseController from '@/actions/App/Http/Controllers/Admin/HomeExpenseController';
 import FormField from '@/components/admin/form-field';
-import Heading from '@/components/heading';
+import FormPage, {
+    FormActions,
+    FormSection,
+} from '@/components/admin/form-page';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -15,6 +18,10 @@ type Row = {
     quantity: number | '';
     unit: 'piece' | 'unit';
 };
+
+const selectClass =
+    'h-9 w-full rounded-md border bg-transparent px-3 text-sm shadow-xs';
+const rowGrid = 'sm:grid-cols-[minmax(0,1fr)_6rem_10rem_7rem_2.5rem]';
 
 export default function HomeItemsForm({
     products,
@@ -53,11 +60,11 @@ export default function HomeItemsForm({
             return 0;
         }
 
-        const pieces =
+        return (
             Number(row.quantity || 0) *
-            (row.unit === 'unit' ? product.pieces_per_unit : 1);
-
-        return pieces * Number(product.sale_price);
+            (row.unit === 'unit' ? product.pieces_per_unit : 1) *
+            Number(product.sale_price)
+        );
     }
 
     const total = form.data.items.reduce((sum, row) => sum + lineTotal(row), 0);
@@ -73,17 +80,20 @@ export default function HomeItemsForm({
     }
 
     return (
-        <>
-            <Head title="Items taken home" />
-            <form
-                onSubmit={submit}
-                className="flex max-w-4xl flex-1 flex-col gap-6 p-4"
-            >
-                <Heading
-                    title="Items taken home"
-                    description="Valued at the sale price and removed from stock."
-                />
-                <div className="grid gap-6 sm:grid-cols-2">
+        <FormPage
+            title="Items taken home"
+            description="Valued at the sale price and removed from stock."
+            width="lg"
+            breadcrumbs={[
+                { title: 'Home expenses', href: index() },
+                {
+                    title: 'Items taken home',
+                    href: HomeExpenseController.create(),
+                },
+            ]}
+        >
+            <form onSubmit={submit}>
+                <FormSection>
                     <FormField
                         label="Requested by"
                         htmlFor="requested_by"
@@ -118,164 +128,184 @@ export default function HomeItemsForm({
                             }
                         />
                     </FormField>
-                </div>
+                </FormSection>
 
-                <div className="space-y-3">
-                    {form.data.items.map((row, index) => {
-                        const product =
-                            row.product_id === ''
-                                ? undefined
-                                : byId.get(row.product_id);
-
-                        return (
-                            <div
-                                key={index}
-                                className="grid gap-2 rounded-md border p-2 sm:grid-cols-[1fr_6rem_9rem_7rem_2.5rem] sm:items-start"
-                            >
-                                <div>
-                                    <select
-                                        aria-label="Product"
-                                        value={row.product_id}
-                                        onChange={(event) =>
-                                            updateRow(index, {
-                                                product_id:
-                                                    event.target.value === ''
-                                                        ? ''
-                                                        : Number(
-                                                              event.target
-                                                                  .value,
-                                                          ),
-                                            })
-                                        }
-                                        className="h-9 w-full rounded-md border bg-transparent px-3 text-sm"
-                                    >
-                                        <option value="">
-                                            Choose an item…
-                                        </option>
-                                        {products.map((option) => (
-                                            <option
-                                                key={option.id}
-                                                value={option.id}
-                                            >
-                                                {option.name} —{' '}
-                                                {formatPkr(option.sale_price)}
-                                                /pc
-                                            </option>
-                                        ))}
-                                    </select>
-                                    <InputError
-                                        message={
-                                            errors[`items.${index}.product_id`]
-                                        }
-                                    />
-                                </div>
-                                <div>
-                                    <Input
-                                        aria-label="Quantity"
-                                        type="number"
-                                        min={1}
-                                        value={row.quantity}
-                                        onChange={(event) =>
-                                            updateRow(index, {
-                                                quantity:
-                                                    event.target.value === ''
-                                                        ? ''
-                                                        : Number(
-                                                              event.target
-                                                                  .value,
-                                                          ),
-                                            })
-                                        }
-                                    />
-                                    <InputError
-                                        message={
-                                            errors[`items.${index}.quantity`]
-                                        }
-                                    />
-                                </div>
-                                <select
-                                    aria-label="Quantity in"
-                                    value={row.unit}
-                                    onChange={(event) =>
-                                        updateRow(index, {
-                                            unit: event.target
-                                                .value as Row['unit'],
-                                        })
-                                    }
-                                    className="h-9 rounded-md border bg-transparent px-3 text-sm"
-                                >
-                                    <option value="piece">Pieces</option>
-                                    <option value="unit">
-                                        {product?.unit ?? 'Boxes'}
-                                        {product
-                                            ? ` (${product.pieces_per_unit} pcs)`
-                                            : ''}
-                                    </option>
-                                </select>
-                                <span className="self-center text-right text-sm font-medium">
-                                    {formatPkr(lineTotal(row))}
-                                </span>
-                                <Button
-                                    type="button"
-                                    variant="ghost"
-                                    size="icon"
-                                    aria-label="Remove line"
-                                    onClick={() =>
-                                        form.setData(
-                                            'items',
-                                            form.data.items.filter(
-                                                (_, i) => i !== index,
-                                            ),
-                                        )
-                                    }
-                                >
-                                    <Trash2 className="text-destructive" />
-                                </Button>
-                            </div>
-                        );
-                    })}
-                    <InputError message={errors.items} />
-                    <div className="flex items-center justify-between">
-                        <Button
-                            type="button"
-                            variant="outline"
-                            size="sm"
-                            onClick={() =>
-                                form.setData('items', [
-                                    ...form.data.items,
-                                    {
-                                        product_id: '',
-                                        quantity: 1,
-                                        unit: 'piece',
-                                    },
-                                ])
-                            }
+                <FormSection title="Items" columns={1}>
+                    <div className="space-y-3">
+                        <div
+                            className={`hidden gap-2 text-xs font-medium tracking-wide text-muted-foreground uppercase sm:grid ${rowGrid}`}
                         >
-                            <Plus /> Add item
-                        </Button>
-                        <span className="font-medium">
-                            Total: {formatPkr(total)}
-                        </span>
-                    </div>
-                </div>
+                            <span>Item</span>
+                            <span>Qty</span>
+                            <span>In</span>
+                            <span className="text-right">Value</span>
+                            <span />
+                        </div>
+                        {form.data.items.map((row, index) => {
+                            const product =
+                                row.product_id === ''
+                                    ? undefined
+                                    : byId.get(row.product_id);
 
-                <FormField label="Note" htmlFor="note" error={errors.note}>
-                    <Input
-                        id="note"
-                        value={form.data.note}
-                        onChange={(event) =>
-                            form.setData('note', event.target.value)
-                        }
-                    />
-                </FormField>
-                <div>
-                    <Button disabled={form.processing}>Save</Button>
-                </div>
+                            return (
+                                <div
+                                    key={index}
+                                    className={`grid items-start gap-2 rounded-md border p-2 sm:border-0 sm:p-0 ${rowGrid}`}
+                                >
+                                    <div>
+                                        <select
+                                            aria-label="Item"
+                                            value={row.product_id}
+                                            onChange={(event) =>
+                                                updateRow(index, {
+                                                    product_id:
+                                                        event.target.value ===
+                                                        ''
+                                                            ? ''
+                                                            : Number(
+                                                                  event.target
+                                                                      .value,
+                                                              ),
+                                                })
+                                            }
+                                            className={selectClass}
+                                        >
+                                            <option value="">
+                                                Choose an item…
+                                            </option>
+                                            {products.map((option) => (
+                                                <option
+                                                    key={option.id}
+                                                    value={option.id}
+                                                >
+                                                    {option.name} —{' '}
+                                                    {formatPkr(
+                                                        option.sale_price,
+                                                    )}
+                                                    /pc
+                                                </option>
+                                            ))}
+                                        </select>
+                                        <InputError
+                                            message={
+                                                errors[
+                                                    `items.${index}.product_id`
+                                                ]
+                                            }
+                                        />
+                                    </div>
+                                    <div>
+                                        <Input
+                                            aria-label="Quantity"
+                                            type="number"
+                                            min={1}
+                                            value={row.quantity}
+                                            onChange={(event) =>
+                                                updateRow(index, {
+                                                    quantity:
+                                                        event.target.value ===
+                                                        ''
+                                                            ? ''
+                                                            : Number(
+                                                                  event.target
+                                                                      .value,
+                                                              ),
+                                                })
+                                            }
+                                        />
+                                        <InputError
+                                            message={
+                                                errors[
+                                                    `items.${index}.quantity`
+                                                ]
+                                            }
+                                        />
+                                    </div>
+                                    <select
+                                        aria-label="Quantity in"
+                                        value={row.unit}
+                                        onChange={(event) =>
+                                            updateRow(index, {
+                                                unit: event.target
+                                                    .value as Row['unit'],
+                                            })
+                                        }
+                                        className={selectClass}
+                                    >
+                                        <option value="piece">Pieces</option>
+                                        <option value="unit">
+                                            {product?.unit ?? 'Boxes'}
+                                            {product
+                                                ? ` (${product.pieces_per_unit} pcs)`
+                                                : ''}
+                                        </option>
+                                    </select>
+                                    <span className="flex h-9 items-center justify-end text-sm font-medium tabular-nums">
+                                        {formatPkr(lineTotal(row))}
+                                    </span>
+                                    <Button
+                                        type="button"
+                                        variant="ghost"
+                                        size="icon"
+                                        aria-label="Remove line"
+                                        onClick={() =>
+                                            form.setData(
+                                                'items',
+                                                form.data.items.filter(
+                                                    (_, i) => i !== index,
+                                                ),
+                                            )
+                                        }
+                                    >
+                                        <Trash2 className="text-destructive" />
+                                    </Button>
+                                </div>
+                            );
+                        })}
+                        <InputError message={errors.items} />
+                        <div className="flex items-center justify-between border-t pt-3">
+                            <Button
+                                type="button"
+                                variant="outline"
+                                size="sm"
+                                onClick={() =>
+                                    form.setData('items', [
+                                        ...form.data.items,
+                                        {
+                                            product_id: '',
+                                            quantity: 1,
+                                            unit: 'piece',
+                                        },
+                                    ])
+                                }
+                            >
+                                <Plus /> Add item
+                            </Button>
+                            <span className="font-medium">
+                                Total: {formatPkr(total)}
+                            </span>
+                        </div>
+                    </div>
+                </FormSection>
+
+                <FormSection columns={1}>
+                    <FormField label="Note" htmlFor="note" error={errors.note}>
+                        <Input
+                            id="note"
+                            value={form.data.note}
+                            onChange={(event) =>
+                                form.setData('note', event.target.value)
+                            }
+                        />
+                    </FormField>
+                </FormSection>
+
+                <FormActions
+                    cancelHref={index()}
+                    submitLabel="Save"
+                    processing={form.processing}
+                />
             </form>
-        </>
+        </FormPage>
     );
 }
-
-HomeItemsForm.layout = {
-    breadcrumbs: [{ title: 'Home expenses', href: index() }],
-};

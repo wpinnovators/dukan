@@ -1,6 +1,9 @@
+import { CircleCheck, Package, Tags, UserX } from 'lucide-react';
 import BrandController from '@/actions/App/Http/Controllers/Admin/BrandController';
+import EmptyRow from '@/components/admin/empty-row';
 import IndexPage from '@/components/admin/index-page';
 import RowActions from '@/components/admin/row-actions';
+import StatCard, { StatGrid } from '@/components/admin/stat-card';
 import StatusBadge from '@/components/admin/status-badge';
 import {
     Table,
@@ -14,24 +17,57 @@ import { useCan } from '@/hooks/use-can';
 import { index } from '@/routes/admin/brands';
 import type { Brand, Paginated } from '@/types';
 
+type Stats = {
+    total: number;
+    active: number;
+    products: number;
+    without_booker: number;
+};
+
 export default function BrandsIndex({
     brands,
     filters,
+    stats,
 }: {
     brands: Paginated<Brand>;
     filters: { search: string };
+    stats: Stats;
 }) {
     const can = useCan();
 
     return (
         <IndexPage
             title="Brands"
-            description="Companies whose products the shop sells, with their bookers and suppliers"
+            description="Companies whose products the shop sells, with the bookers and suppliers who serve them."
             createHref={can('catalog.manage') ? BrandController.create() : null}
             createLabel="Add brand"
             searchUrl={index.url()}
             search={filters.search}
+            searchPlaceholder="Search brand, company or phone…"
             paginator={brands}
+            stats={
+                <StatGrid>
+                    <StatCard label="Brands" value={stats.total} icon={Tags} />
+                    <StatCard
+                        label="Active"
+                        value={stats.active}
+                        icon={CircleCheck}
+                        tone="success"
+                    />
+                    <StatCard
+                        label="Active products"
+                        value={stats.products}
+                        icon={Package}
+                    />
+                    <StatCard
+                        label="Without a booker"
+                        value={stats.without_booker}
+                        icon={UserX}
+                        tone={stats.without_booker > 0 ? 'warning' : 'default'}
+                        hint="Link a booker so they appear in “What to order”"
+                    />
+                </StatGrid>
+            }
         >
             <Table>
                 <TableHeader>
@@ -41,40 +77,43 @@ export default function BrandsIndex({
                         <TableHead>Suppliers</TableHead>
                         <TableHead className="text-right">Products</TableHead>
                         <TableHead>Status</TableHead>
-                        <TableHead />
+                        <TableHead className="text-right">Actions</TableHead>
                     </TableRow>
                 </TableHeader>
                 <TableBody>
                     {brands.data.length === 0 && (
-                        <TableRow>
-                            <TableCell
-                                colSpan={6}
-                                className="py-8 text-center text-muted-foreground"
-                            >
-                                No brands yet.
-                            </TableCell>
-                        </TableRow>
+                        <EmptyRow colSpan={6}>No brands found.</EmptyRow>
                     )}
                     {brands.data.map((brand) => (
                         <TableRow key={brand.id}>
                             <TableCell>
                                 <div className="font-medium">{brand.name}</div>
-                                {brand.company && (
-                                    <div className="text-xs text-muted-foreground">
-                                        {brand.company}
-                                    </div>
-                                )}
+                                {brand.company &&
+                                    brand.company !== brand.name && (
+                                        <div className="text-xs text-muted-foreground">
+                                            {brand.company}
+                                        </div>
+                                    )}
                             </TableCell>
                             <TableCell className="whitespace-normal">
-                                {brand.bookers?.map((b) => b.name).join(', ') ||
-                                    '—'}
+                                {brand.bookers
+                                    ?.map((b) => b.name)
+                                    .join(', ') || (
+                                    <span className="text-muted-foreground">
+                                        —
+                                    </span>
+                                )}
                             </TableCell>
                             <TableCell className="whitespace-normal">
                                 {brand.suppliers
                                     ?.map((s) => s.name)
-                                    .join(', ') || '—'}
+                                    .join(', ') || (
+                                    <span className="text-muted-foreground">
+                                        —
+                                    </span>
+                                )}
                             </TableCell>
-                            <TableCell className="text-right">
+                            <TableCell className="text-right tabular-nums">
                                 {brand.products_count ?? 0}
                             </TableCell>
                             <TableCell>
@@ -100,7 +139,3 @@ export default function BrandsIndex({
         </IndexPage>
     );
 }
-
-BrandsIndex.layout = {
-    breadcrumbs: [{ title: 'Brands', href: index() }],
-};

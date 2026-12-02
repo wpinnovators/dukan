@@ -1,5 +1,14 @@
 import { router } from '@inertiajs/react';
+import {
+    Home,
+    PackageCheck,
+    PackageOpen,
+    SlidersHorizontal,
+} from 'lucide-react';
+import EmptyRow from '@/components/admin/empty-row';
 import IndexPage from '@/components/admin/index-page';
+import StatCard, { StatGrid } from '@/components/admin/stat-card';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
@@ -15,14 +24,23 @@ import type { Option, Paginated, StockMovement } from '@/types';
 
 type Filters = { type: string; from: string; to: string; product_id: string };
 
+type Stats = {
+    boxes_opened: number;
+    units_received: number;
+    home_use_entries: number;
+    adjustments: number;
+};
+
 export default function InventoryMovements({
     movements,
     filters,
     types,
+    stats,
 }: {
     movements: Paginated<StockMovement>;
     filters: Filters;
     types: Option[];
+    stats: Stats;
 }) {
     function submit(event: React.FormEvent<HTMLFormElement>) {
         event.preventDefault();
@@ -34,19 +52,57 @@ export default function InventoryMovements({
         router.get(movementsRoute.url(), data, { preserveState: true });
     }
 
+    const period = filters.from || filters.to ? 'in this period' : 'this month';
+
     return (
         <IndexPage
             title="Stock movements"
             description="Every change to stock: boxes opened, deliveries, home use and adjustments."
+            breadcrumbs={[
+                { title: 'Inventory', href: index() },
+                { title: 'Movements', href: movementsRoute() },
+            ]}
             paginator={movements}
-        >
-            <form onSubmit={submit} className="flex flex-wrap items-end gap-2">
-                <label className="grid gap-1 text-sm">
-                    Type
+            stats={
+                <StatGrid>
+                    <StatCard
+                        label="Boxes opened"
+                        value={stats.boxes_opened}
+                        hint={period}
+                        icon={PackageOpen}
+                    />
+                    <StatCard
+                        label="Units received"
+                        value={stats.units_received}
+                        hint={period}
+                        icon={PackageCheck}
+                        tone="success"
+                    />
+                    <StatCard
+                        label="Home use entries"
+                        value={stats.home_use_entries}
+                        hint={period}
+                        icon={Home}
+                    />
+                    <StatCard
+                        label="Adjustments & returns"
+                        value={stats.adjustments}
+                        hint={period}
+                        icon={SlidersHorizontal}
+                        tone={stats.adjustments > 0 ? 'warning' : 'default'}
+                    />
+                </StatGrid>
+            }
+            filters={
+                <form
+                    onSubmit={submit}
+                    className="flex flex-wrap items-center gap-2"
+                >
                     <select
                         name="type"
+                        aria-label="Movement type"
                         defaultValue={filters.type}
-                        className="h-9 rounded-md border bg-transparent px-3 text-sm"
+                        className="h-9 rounded-md border bg-background px-3 text-sm shadow-xs"
                     >
                         <option value="">All types</option>
                         {types.map((type) => (
@@ -55,30 +111,34 @@ export default function InventoryMovements({
                             </option>
                         ))}
                     </select>
-                </label>
-                <label className="grid gap-1 text-sm">
-                    From
                     <Input
                         type="date"
                         name="from"
+                        aria-label="From"
                         defaultValue={filters.from}
+                        className="w-40"
                     />
-                </label>
-                <label className="grid gap-1 text-sm">
-                    To
-                    <Input type="date" name="to" defaultValue={filters.to} />
-                </label>
-                {filters.product_id && (
-                    <input
-                        type="hidden"
-                        name="product_id"
-                        value={filters.product_id}
+                    <span className="text-sm text-muted-foreground">to</span>
+                    <Input
+                        type="date"
+                        name="to"
+                        aria-label="To"
+                        defaultValue={filters.to}
+                        className="w-40"
                     />
-                )}
-                <Button type="submit" variant="secondary">
-                    Filter
-                </Button>
-            </form>
+                    {filters.product_id && (
+                        <input
+                            type="hidden"
+                            name="product_id"
+                            value={filters.product_id}
+                        />
+                    )}
+                    <Button type="submit" variant="secondary">
+                        Apply
+                    </Button>
+                </form>
+            }
+        >
             <Table>
                 <TableHeader>
                     <TableRow>
@@ -92,14 +152,7 @@ export default function InventoryMovements({
                 </TableHeader>
                 <TableBody>
                     {movements.data.length === 0 && (
-                        <TableRow>
-                            <TableCell
-                                colSpan={6}
-                                className="py-8 text-center text-muted-foreground"
-                            >
-                                No movements found.
-                            </TableCell>
-                        </TableRow>
+                        <EmptyRow colSpan={6}>No movements found.</EmptyRow>
                     )}
                     {movements.data.map((movement) => {
                         const perUnit = movement.product?.pieces_per_unit ?? 1;
@@ -107,7 +160,7 @@ export default function InventoryMovements({
 
                         return (
                             <TableRow key={movement.id}>
-                                <TableCell>
+                                <TableCell className="text-muted-foreground">
                                     {new Date(
                                         movement.occurred_at,
                                     ).toLocaleString('en-PK', {
@@ -115,10 +168,16 @@ export default function InventoryMovements({
                                         timeStyle: 'short',
                                     })}
                                 </TableCell>
-                                <TableCell>{movement.product?.name}</TableCell>
-                                <TableCell>{movement.type_label}</TableCell>
+                                <TableCell className="font-medium">
+                                    {movement.product?.name}
+                                </TableCell>
+                                <TableCell>
+                                    <Badge variant="outline">
+                                        {movement.type_label}
+                                    </Badge>
+                                </TableCell>
                                 <TableCell
-                                    className={`text-right font-medium ${movement.quantity_pieces < 0 ? 'text-destructive' : 'text-green-600'}`}
+                                    className={`text-right font-medium tabular-nums ${movement.quantity_pieces < 0 ? 'text-destructive' : 'text-green-600'}`}
                                 >
                                     {movement.quantity_pieces > 0 ? '+' : ''}
                                     {Number.isInteger(units)
@@ -128,7 +187,7 @@ export default function InventoryMovements({
                                 <TableCell>
                                     {movement.user?.name ?? '—'}
                                 </TableCell>
-                                <TableCell className="whitespace-normal">
+                                <TableCell className="whitespace-normal text-muted-foreground">
                                     {movement.note ?? ''}
                                 </TableCell>
                             </TableRow>
@@ -139,10 +198,3 @@ export default function InventoryMovements({
         </IndexPage>
     );
 }
-
-InventoryMovements.layout = {
-    breadcrumbs: [
-        { title: 'Inventory', href: index() },
-        { title: 'Movements', href: movementsRoute() },
-    ],
-};

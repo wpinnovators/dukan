@@ -1,10 +1,9 @@
-import { Head, router, useForm } from '@inertiajs/react';
+import { router, useForm } from '@inertiajs/react';
 import CashClosingController from '@/actions/App/Http/Controllers/Admin/CashClosingController';
+import { Panel } from '@/components/admin/detail-page';
 import FormField from '@/components/admin/form-field';
-import Heading from '@/components/heading';
+import FormPage, { FormActions } from '@/components/admin/form-page';
 import InputError from '@/components/input-error';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { useCan } from '@/hooks/use-can';
 import { formatPkr } from '@/lib/format';
@@ -53,6 +52,7 @@ export default function CashForm({
         ) + Number(form.data.coins_amount || 0);
     const sales = counted - openingFloat - khataCashReceived;
     const takenHome = counted - Number(form.data.kept_in_shop || 0);
+    const errors = form.errors as Record<string, string | undefined>;
 
     function submit(event: React.FormEvent) {
         event.preventDefault();
@@ -68,26 +68,24 @@ export default function CashForm({
         form.post(CashClosingController.store.url());
     }
 
-    const errors = form.errors as Record<string, string | undefined>;
-
     return (
-        <>
-            <Head title={`Cash count ${date}`} />
-            <form
-                onSubmit={submit}
-                className="flex max-w-4xl flex-1 flex-col gap-6 p-4"
-            >
-                <div className="flex flex-wrap items-end justify-between gap-4">
-                    <Heading
-                        title="Count the cash"
-                        description="Enter how many of each note are in the drawer."
-                    />
-                    <label className="grid gap-1 text-sm">
+        <FormPage
+            title="Count the cash"
+            description="Enter how many of each note are in the drawer."
+            width="lg"
+            breadcrumbs={[
+                { title: 'Daily cash', href: index() },
+                { title: `Count ${date}`, href: create({ query: { date } }) },
+            ]}
+            aside={
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                    <label className="flex items-center gap-2 text-sm">
                         Day
                         <Input
                             type="date"
                             value={date}
                             max={new Date().toISOString().slice(0, 10)}
+                            className="w-44"
                             onChange={(event) =>
                                 router.get(create.url(), {
                                     date: event.target.value,
@@ -95,122 +93,123 @@ export default function CashForm({
                             }
                         />
                     </label>
+                    {existing && (
+                        <p className="rounded-lg border bg-muted/40 px-3 py-2 text-sm">
+                            Already counted
+                            {existing.submitted_by &&
+                                ` by ${existing.submitted_by.name}`}
+                            {existing.status === 'finalized'
+                                ? ' and finalized.'
+                                : ' — saving again corrects it.'}
+                        </p>
+                    )}
                 </div>
-                {existing && (
-                    <p className="rounded-md border bg-muted/40 p-3 text-sm">
-                        This day was already counted
-                        {existing.submitted_by &&
-                            ` by ${existing.submitted_by.name}`}
-                        {existing.status === 'finalized'
-                            ? ' and finalized.'
-                            : '. Saving again will correct it.'}
-                    </p>
-                )}
-
-                <div className="grid gap-6 lg:grid-cols-[1fr_18rem]">
-                    <Card>
-                        <CardHeader>
-                            <CardTitle>Notes</CardTitle>
-                        </CardHeader>
-                        <CardContent className="space-y-2">
-                            {denominations.map((note) => (
-                                <div
-                                    key={note}
-                                    className="grid grid-cols-[6rem_1fr_8rem] items-center gap-3"
-                                >
-                                    <label
-                                        htmlFor={`note-${note}`}
-                                        className="font-medium tabular-nums"
-                                    >
-                                        Rs {note.toLocaleString()}
-                                    </label>
-                                    <Input
-                                        id={`note-${note}`}
-                                        type="number"
-                                        min={0}
-                                        inputMode="numeric"
-                                        placeholder="0"
-                                        disabled={locked}
-                                        value={form.data.counts[note]}
-                                        onChange={(event) =>
-                                            form.setData('counts', {
-                                                ...form.data.counts,
-                                                [note]:
-                                                    event.target.value === ''
-                                                        ? ''
-                                                        : Number(
-                                                              event.target
-                                                                  .value,
-                                                          ),
-                                            })
-                                        }
-                                    />
-                                    <span className="text-right text-sm text-muted-foreground tabular-nums">
-                                        {formatPkr(
-                                            note *
-                                                Number(
-                                                    form.data.counts[note] || 0,
-                                                ),
-                                        )}
-                                    </span>
-                                </div>
-                            ))}
-                            <div className="grid grid-cols-[6rem_1fr_8rem] items-center gap-3">
+            }
+        >
+            <form onSubmit={submit}>
+                <div className="grid gap-6 p-4 md:p-6 lg:grid-cols-[1fr_18rem]">
+                    <div className="space-y-2">
+                        <div className="grid grid-cols-[6rem_1fr_7rem] gap-3 px-1 text-xs font-medium tracking-wide text-muted-foreground uppercase">
+                            <span>Note</span>
+                            <span>How many</span>
+                            <span className="text-right">Amount</span>
+                        </div>
+                        {denominations.map((note) => (
+                            <div
+                                key={note}
+                                className="grid grid-cols-[6rem_1fr_7rem] items-center gap-3"
+                            >
                                 <label
-                                    htmlFor="coins_amount"
-                                    className="font-medium"
+                                    htmlFor={`note-${note}`}
+                                    className="font-medium tabular-nums"
                                 >
-                                    Coins (Rs)
+                                    Rs {note.toLocaleString()}
                                 </label>
                                 <Input
-                                    id="coins_amount"
+                                    id={`note-${note}`}
                                     type="number"
                                     min={0}
+                                    inputMode="numeric"
                                     placeholder="0"
                                     disabled={locked}
-                                    value={form.data.coins_amount}
+                                    value={form.data.counts[note]}
                                     onChange={(event) =>
-                                        form.setData(
-                                            'coins_amount',
-                                            event.target.value,
-                                        )
+                                        form.setData('counts', {
+                                            ...form.data.counts,
+                                            [note]:
+                                                event.target.value === ''
+                                                    ? ''
+                                                    : Number(
+                                                          event.target.value,
+                                                      ),
+                                        })
                                     }
                                 />
-                                <span />
+                                <span className="text-right text-sm text-muted-foreground tabular-nums">
+                                    {formatPkr(
+                                        note *
+                                            Number(form.data.counts[note] || 0),
+                                    )}
+                                </span>
                             </div>
-                            <InputError message={errors.counts} />
-                        </CardContent>
-                    </Card>
+                        ))}
+                        <div className="grid grid-cols-[6rem_1fr_7rem] items-center gap-3 border-t pt-2">
+                            <label
+                                htmlFor="coins_amount"
+                                className="font-medium"
+                            >
+                                Coins (Rs)
+                            </label>
+                            <Input
+                                id="coins_amount"
+                                type="number"
+                                min={0}
+                                placeholder="0"
+                                disabled={locked}
+                                value={form.data.coins_amount}
+                                onChange={(event) =>
+                                    form.setData(
+                                        'coins_amount',
+                                        event.target.value,
+                                    )
+                                }
+                            />
+                            <span className="text-right text-sm text-muted-foreground tabular-nums">
+                                {formatPkr(form.data.coins_amount)}
+                            </span>
+                        </div>
+                        <InputError message={errors.counts} />
+                    </div>
 
-                    <div className="space-y-4">
-                        <Card>
-                            <CardContent className="space-y-2 text-sm">
+                    <div className="space-y-5">
+                        <Panel>
+                            <dl className="space-y-2 p-4 text-sm">
                                 <div className="flex justify-between">
-                                    <span>Cash counted</span>
-                                    <span className="font-medium tabular-nums">
+                                    <dt>Cash counted</dt>
+                                    <dd className="font-medium tabular-nums">
                                         {formatPkr(counted)}
-                                    </span>
+                                    </dd>
                                 </div>
                                 <div className="flex justify-between text-muted-foreground">
-                                    <span>− Kept from yesterday</span>
-                                    <span className="tabular-nums">
+                                    <dt>− Kept from yesterday</dt>
+                                    <dd className="tabular-nums">
                                         {formatPkr(openingFloat)}
-                                    </span>
+                                    </dd>
                                 </div>
                                 <div className="flex justify-between text-muted-foreground">
-                                    <span>− Khata cash received</span>
-                                    <span className="tabular-nums">
+                                    <dt>− Khata cash received</dt>
+                                    <dd className="tabular-nums">
                                         {formatPkr(khataCashReceived)}
-                                    </span>
+                                    </dd>
                                 </div>
                                 <div className="flex justify-between border-t pt-2 text-base font-semibold">
-                                    <span>Today's sales</span>
-                                    <span className="tabular-nums">
+                                    <dt>Today's sales</dt>
+                                    <dd className="tabular-nums">
                                         {formatPkr(sales)}
-                                    </span>
+                                    </dd>
                                 </div>
-                            </CardContent>
-                        </Card>
+                            </dl>
+                        </Panel>
                         <FormField
                             label="Keep in shop for change (Rs)"
                             htmlFor="kept_in_shop"
@@ -247,19 +246,15 @@ export default function CashForm({
                             />
                         </FormField>
                         <InputError message={errors.closing_date} />
-                        <Button
-                            className="w-full"
-                            disabled={form.processing || locked}
-                        >
-                            {existing ? 'Save correction' : 'Save count'}
-                        </Button>
                     </div>
                 </div>
+                <FormActions
+                    cancelHref={index()}
+                    submitLabel={existing ? 'Save correction' : 'Save count'}
+                    processing={form.processing}
+                    disabled={locked}
+                />
             </form>
-        </>
+        </FormPage>
     );
 }
-
-CashForm.layout = {
-    breadcrumbs: [{ title: 'Daily cash', href: index() }],
-};

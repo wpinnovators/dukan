@@ -13,6 +13,7 @@ use App\Http\Resources\DeliveryResource;
 use App\Http\Resources\PurchaseOrderResource;
 use App\Models\Booker;
 use App\Models\PurchaseOrder;
+use App\Support\ListingStats;
 use App\Support\ProductOptions;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\RedirectResponse;
@@ -30,10 +31,11 @@ class PurchaseOrderController extends Controller
         return Inertia::render('admin/purchasing/orders/index', [
             'orders' => ApiPurchaseOrderController::filtered($request)
                 ->with('booker', 'items')
-                ->paginate(25)
+                ->paginate($this->perPage($request))
                 ->withQueryString()
                 ->through(fn (PurchaseOrder $order) => (new PurchaseOrderResource($order))->resolve()),
             'filters' => ['status' => $request->string('status')->toString()],
+            'stats' => ListingStats::purchaseOrders(),
         ]);
     }
 

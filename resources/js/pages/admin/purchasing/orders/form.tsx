@@ -1,14 +1,19 @@
-import { Head, useForm } from '@inertiajs/react';
+import { useForm } from '@inertiajs/react';
 import PurchaseOrderController from '@/actions/App/Http/Controllers/Admin/PurchaseOrderController';
 import FormField from '@/components/admin/form-field';
+import FormPage, {
+    FormActions,
+    FormSection,
+} from '@/components/admin/form-page';
 import LineItemsEditor from '@/components/admin/line-items-editor';
-import Heading from '@/components/heading';
-import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { index } from '@/routes/admin/purchase-orders';
 import type { LineItem, Option, ProductOption, PurchaseOrder } from '@/types';
 
 type BookerOption = Option & { brand_ids: number[] };
+
+const selectClass =
+    'h-9 w-full rounded-md border bg-transparent px-3 text-sm shadow-xs';
 
 export default function OrderForm({
     order,
@@ -64,20 +69,31 @@ export default function OrderForm({
         }
     }
 
-    const title = order ? `Edit order #${order.id}` : 'New purchase order';
-
     return (
-        <>
-            <Head title={title} />
-            <form
-                onSubmit={submit}
-                className="flex max-w-5xl flex-1 flex-col gap-6 p-4"
-            >
-                <Heading
-                    title={title}
-                    description="Choose the booker first — only products of their brands are listed."
-                />
-                <div className="grid gap-6 sm:grid-cols-3">
+        <FormPage
+            title={order ? `Edit order #${order.id}` : 'New purchase order'}
+            description="Choose the booker first — only products of their brands are listed."
+            width="xl"
+            breadcrumbs={[
+                { title: 'Purchase orders', href: index() },
+                ...(order
+                    ? [
+                          {
+                              title: `Order #${order.id}`,
+                              href: PurchaseOrderController.show(order.id),
+                          },
+                      ]
+                    : []),
+                {
+                    title: order ? 'Edit' : 'New order',
+                    href: order
+                        ? PurchaseOrderController.edit(order.id)
+                        : PurchaseOrderController.create(),
+                },
+            ]}
+        >
+            <form onSubmit={submit}>
+                <FormSection title="Order" columns={3}>
                     <FormField
                         label="Booker"
                         htmlFor="booker_id"
@@ -89,7 +105,7 @@ export default function OrderForm({
                             onChange={(event) =>
                                 form.setData('booker_id', event.target.value)
                             }
-                            className="h-9 rounded-md border bg-transparent px-3 text-sm"
+                            className={selectClass}
                             required
                         >
                             <option value="">Choose a booker…</option>
@@ -131,9 +147,9 @@ export default function OrderForm({
                             }
                         />
                     </FormField>
-                </div>
+                </FormSection>
 
-                <FormField label="Items" error={undefined}>
+                <FormSection title="Items" columns={1}>
                     {booker ? (
                         <LineItemsEditor
                             items={form.data.items}
@@ -142,32 +158,36 @@ export default function OrderForm({
                             errors={form.errors as Record<string, string>}
                         />
                     ) : (
-                        <p className="text-sm text-muted-foreground">
+                        <p className="rounded-md border border-dashed p-6 text-center text-sm text-muted-foreground">
                             Choose a booker to add items.
                         </p>
                     )}
-                </FormField>
+                </FormSection>
 
-                <FormField label="Note" htmlFor="note" error={form.errors.note}>
-                    <Input
-                        id="note"
-                        value={form.data.note}
-                        onChange={(event) =>
-                            form.setData('note', event.target.value)
-                        }
-                    />
-                </FormField>
+                <FormSection columns={1}>
+                    <FormField
+                        label="Note"
+                        htmlFor="note"
+                        error={form.errors.note}
+                    >
+                        <Input
+                            id="note"
+                            value={form.data.note}
+                            onChange={(event) =>
+                                form.setData('note', event.target.value)
+                            }
+                        />
+                    </FormField>
+                </FormSection>
 
-                <div>
-                    <Button disabled={form.processing}>
-                        {order ? 'Save order' : 'Place order'}
-                    </Button>
-                </div>
+                <FormActions
+                    cancelHref={
+                        order ? PurchaseOrderController.show(order.id) : index()
+                    }
+                    submitLabel={order ? 'Save order' : 'Place order'}
+                    processing={form.processing}
+                />
             </form>
-        </>
+        </FormPage>
     );
 }
-
-OrderForm.layout = {
-    breadcrumbs: [{ title: 'Purchase orders', href: index() }],
-};

@@ -13,8 +13,10 @@ use App\Http\Requests\Inventory\AdjustStockRequest;
 use App\Http\Requests\Inventory\OpenBoxRequest;
 use App\Http\Resources\ProductResource;
 use App\Http\Resources\StockMovementResource;
+use App\Models\Brand;
 use App\Models\Product;
 use App\Models\StockMovement;
+use App\Support\ListingStats;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -33,13 +35,17 @@ class InventoryController extends Controller
                 ->with('brand', 'unit')
                 ->orderBy('name')
                 ->orderBy('id')
-                ->paginate(50)
+                ->paginate($this->perPage($request, 50))
                 ->withQueryString()
                 ->through(fn (Product $product) => (new ProductResource($product))->resolve()),
             'filters' => [
                 'search' => $request->string('search')->toString(),
                 'low_stock' => $request->boolean('low_stock'),
+                'brand_id' => $request->string('brand_id')->toString(),
             ],
+            'stats' => ListingStats::products($request->user()),
+            'brands' => Brand::query()->orderBy('name')->get(['id', 'name'])
+                ->map(fn (Brand $brand) => ['value' => (string) $brand->id, 'label' => $brand->name])->all(),
             'adjustmentTypes' => collect([StockMovementType::Opening, StockMovementType::Adjustment, StockMovementType::Return])
                 ->map(fn (StockMovementType $type) => ['value' => $type->value, 'label' => $type->label()])
                 ->all(),
@@ -53,7 +59,7 @@ class InventoryController extends Controller
         return Inertia::render('admin/inventory/movements', [
             'movements' => ApiInventoryController::filteredMovements($request)
                 ->with('product.unit', 'user')
-                ->paginate(50)
+                ->paginate($this->perPage($request, 50))
                 ->withQueryString()
                 ->through(fn (StockMovement $movement) => (new StockMovementResource($movement))->resolve()),
             'filters' => [
@@ -62,6 +68,7 @@ class InventoryController extends Controller
                 'to' => $request->string('to')->toString(),
                 'product_id' => $request->string('product_id')->toString(),
             ],
+            'stats' => ListingStats::movements($request->input('from'), $request->input('to')),
             'types' => collect(StockMovementType::cases())
                 ->map(fn (StockMovementType $type) => ['value' => $type->value, 'label' => $type->label()])
                 ->all(),

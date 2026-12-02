@@ -1,10 +1,21 @@
 import { Form, Link, router } from '@inertiajs/react';
-import { PackageOpen, SlidersHorizontal } from 'lucide-react';
+import {
+    AlertTriangle,
+    History,
+    Package,
+    PackageOpen,
+    PackageX,
+    SlidersHorizontal,
+} from 'lucide-react';
 import { useState } from 'react';
 import InventoryController from '@/actions/App/Http/Controllers/Admin/InventoryController';
+import EmptyRow from '@/components/admin/empty-row';
+import FilterSelect from '@/components/admin/filter-select';
+import FilterTabs from '@/components/admin/filter-tabs';
 import FormField from '@/components/admin/form-field';
 import IndexPage from '@/components/admin/index-page';
 import OptionSelect from '@/components/admin/option-select';
+import StatCard, { StatGrid } from '@/components/admin/stat-card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -28,6 +39,13 @@ import { useCan } from '@/hooks/use-can';
 import { formatStock } from '@/lib/format';
 import { index, movements } from '@/routes/admin/inventory';
 import type { Option, Paginated, Product } from '@/types';
+
+type Stats = {
+    total: number;
+    low_stock: number;
+    out_of_stock: number;
+    boxes_opened_today: number;
+};
 
 function AdjustDialog({
     product,
@@ -68,11 +86,12 @@ function AdjustDialog({
                                     defaultValue="adjustment"
                                 />
                             </FormField>
-                            <div className="grid grid-cols-2 gap-4">
+                            <div className="grid grid-cols-2 items-start gap-4">
                                 <FormField
-                                    label={`${product.unit?.name ?? 'Units'} (${product.pieces_per_unit} pcs each)`}
+                                    label={product.unit?.name ?? 'Units'}
                                     htmlFor="units"
                                     error={errors.units}
+                                    hint={`${product.pieces_per_unit} pcs each`}
                                 >
                                     <Input
                                         id="units"
@@ -106,6 +125,13 @@ function AdjustDialog({
                                 />
                             </FormField>
                             <DialogFooter>
+                                <Button
+                                    type="button"
+                                    variant="outline"
+                                    onClick={onClose}
+                                >
+                                    Cancel
+                                </Button>
                                 <Button disabled={processing}>Save</Button>
                             </DialogFooter>
                         </>
@@ -120,13 +146,21 @@ export default function InventoryIndex({
     products,
     filters,
     adjustmentTypes,
+    stats,
+    brands,
 }: {
     products: Paginated<Product>;
-    filters: { search: string; low_stock: boolean };
+    filters: { search: string; low_stock: boolean; brand_id: string };
     adjustmentTypes: Option[];
+    stats: Stats;
+    brands: Option[];
 }) {
     const can = useCan();
     const [adjusting, setAdjusting] = useState<Product | null>(null);
+    const query = {
+        search: filters.search || undefined,
+        brand_id: filters.brand_id || undefined,
+    };
 
     function openBox(product: Product) {
         if (
@@ -149,50 +183,91 @@ export default function InventoryIndex({
             searchUrl={index.url()}
             search={filters.search}
             searchPlaceholder="Search name or barcode…"
-            extraFilters={{ low_stock: filters.low_stock ? 1 : undefined }}
+            extraFilters={{
+                ...query,
+                low_stock: filters.low_stock ? 1 : undefined,
+            }}
             paginator={products}
-        >
-            <div className="flex flex-wrap gap-2">
-                <Button
-                    variant={filters.low_stock ? 'outline' : 'secondary'}
-                    size="sm"
-                    asChild
-                >
-                    <Link href={index()}>All</Link>
-                </Button>
-                <Button
-                    variant={filters.low_stock ? 'secondary' : 'outline'}
-                    size="sm"
-                    asChild
-                >
-                    <Link href={index({ query: { low_stock: 1 } })}>
-                        Low stock
+            actions={
+                <Button variant="outline" asChild>
+                    <Link href={movements()}>
+                        <History /> Movement history
                     </Link>
                 </Button>
-                <Button variant="outline" size="sm" asChild>
-                    <Link href={movements()}>Movement history</Link>
-                </Button>
-            </div>
+            }
+            filters={
+                <>
+                    <FilterSelect
+                        name="brand_id"
+                        value={filters.brand_id}
+                        options={brands}
+                        allLabel="All brands"
+                        url={index.url()}
+                        query={{
+                            ...query,
+                            low_stock: filters.low_stock ? 1 : undefined,
+                        }}
+                    />
+                    <FilterTabs
+                        items={[
+                            {
+                                label: 'All',
+                                href: index({ query }),
+                                active: !filters.low_stock,
+                            },
+                            {
+                                label: 'Low stock',
+                                href: index({
+                                    query: { ...query, low_stock: 1 },
+                                }),
+                                active: filters.low_stock,
+                                count: stats.low_stock,
+                            },
+                        ]}
+                    />
+                </>
+            }
+            stats={
+                <StatGrid>
+                    <StatCard
+                        label="Active products"
+                        value={stats.total}
+                        icon={Package}
+                    />
+                    <StatCard
+                        label="Low stock"
+                        value={stats.low_stock}
+                        icon={AlertTriangle}
+                        tone={stats.low_stock > 0 ? 'warning' : 'default'}
+                    />
+                    <StatCard
+                        label="Out of stock"
+                        value={stats.out_of_stock}
+                        icon={PackageX}
+                        tone={stats.out_of_stock > 0 ? 'danger' : 'default'}
+                    />
+                    <StatCard
+                        label="Boxes opened today"
+                        value={stats.boxes_opened_today}
+                        icon={PackageOpen}
+                        tone="success"
+                    />
+                </StatGrid>
+            }
+        >
             <Table>
                 <TableHeader>
                     <TableRow>
                         <TableHead>Product</TableHead>
                         <TableHead>Brand</TableHead>
                         <TableHead>In stock</TableHead>
-                        <TableHead>Reorder at</TableHead>
+                        <TableHead className="text-right">Reorder at</TableHead>
                         <TableHead className="text-right">Actions</TableHead>
                     </TableRow>
                 </TableHeader>
                 <TableBody>
                     {products.data.length === 0 && (
-                        <TableRow>
-                            <TableCell
-                                colSpan={5}
-                                className="py-8 text-center text-muted-foreground"
-                            >
-                                No products found.
-                            </TableCell>
-                        </TableRow>
+                        <EmptyRow colSpan={5}>No products found.</EmptyRow>
                     )}
                     {products.data.map((product) => (
                         <TableRow key={product.id}>
@@ -207,45 +282,51 @@ export default function InventoryIndex({
                             </TableCell>
                             <TableCell>{product.brand?.name}</TableCell>
                             <TableCell>
-                                <span
-                                    className={
-                                        product.stock_pieces < 0
-                                            ? 'mr-2 text-destructive'
-                                            : 'mr-2'
-                                    }
-                                >
-                                    {formatStock(
-                                        product.stock_units,
-                                        product.loose_pieces,
-                                        product.unit?.name,
+                                <div className="flex items-center gap-2">
+                                    <span
+                                        className={
+                                            product.stock_pieces < 0
+                                                ? 'text-destructive'
+                                                : ''
+                                        }
+                                    >
+                                        {formatStock(
+                                            product.stock_units,
+                                            product.loose_pieces,
+                                            product.unit?.name,
+                                        )}
+                                    </span>
+                                    {product.is_low_stock && (
+                                        <Badge variant="destructive">Low</Badge>
                                     )}
-                                </span>
-                                {product.is_low_stock && (
-                                    <Badge variant="destructive">Low</Badge>
-                                )}
+                                </div>
                             </TableCell>
-                            <TableCell>
+                            <TableCell className="text-right tabular-nums">
                                 {product.reorder_level_units || '—'}
                             </TableCell>
-                            <TableCell className="space-x-2 text-right">
-                                {can('inventory.open_box') && (
-                                    <Button
-                                        size="sm"
-                                        variant="outline"
-                                        onClick={() => openBox(product)}
-                                    >
-                                        <PackageOpen /> Open box
-                                    </Button>
-                                )}
-                                {can('inventory.adjust') && (
-                                    <Button
-                                        size="sm"
-                                        variant="ghost"
-                                        onClick={() => setAdjusting(product)}
-                                    >
-                                        <SlidersHorizontal /> Adjust
-                                    </Button>
-                                )}
+                            <TableCell>
+                                <div className="flex justify-end gap-2">
+                                    {can('inventory.open_box') && (
+                                        <Button
+                                            size="sm"
+                                            variant="outline"
+                                            onClick={() => openBox(product)}
+                                        >
+                                            <PackageOpen /> Open box
+                                        </Button>
+                                    )}
+                                    {can('inventory.adjust') && (
+                                        <Button
+                                            size="sm"
+                                            variant="ghost"
+                                            onClick={() =>
+                                                setAdjusting(product)
+                                            }
+                                        >
+                                            <SlidersHorizontal /> Adjust
+                                        </Button>
+                                    )}
+                                </div>
                             </TableCell>
                         </TableRow>
                     ))}
@@ -261,7 +342,3 @@ export default function InventoryIndex({
         </IndexPage>
     );
 }
-
-InventoryIndex.layout = {
-    breadcrumbs: [{ title: 'Inventory', href: index() }],
-};

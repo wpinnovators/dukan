@@ -8,6 +8,7 @@ use App\Http\Requests\Catalog\SupplierRequest;
 use App\Http\Resources\SupplierResource;
 use App\Models\Brand;
 use App\Models\Supplier;
+use App\Support\ListingStats;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -27,10 +28,11 @@ class SupplierController extends Controller
                 ->search($search)
                 ->with('brands')
                 ->orderBy('name')
-                ->paginate(25)
+                ->paginate($this->perPage($request))
                 ->withQueryString()
                 ->through(fn (Supplier $supplier) => (new SupplierResource($supplier))->resolve()),
             'filters' => ['search' => $search],
+            'stats' => ListingStats::suppliers(),
         ]);
     }
 

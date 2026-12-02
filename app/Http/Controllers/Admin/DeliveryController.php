@@ -12,6 +12,7 @@ use App\Models\Delivery;
 use App\Models\PurchaseOrder;
 use App\Models\PurchaseOrderItem;
 use App\Models\Supplier;
+use App\Support\ListingStats;
 use App\Support\ProductOptions;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -28,9 +29,10 @@ class DeliveryController extends Controller
         return Inertia::render('admin/purchasing/deliveries/index', [
             'deliveries' => ApiDeliveryController::filtered($request)
                 ->with('supplier', 'receiver')
-                ->paginate(25)
+                ->paginate($this->perPage($request))
                 ->withQueryString()
                 ->through(fn (Delivery $delivery) => (new DeliveryResource($delivery))->resolve()),
+            'stats' => ListingStats::deliveries(),
         ]);
     }
 

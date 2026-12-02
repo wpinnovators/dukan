@@ -49,7 +49,7 @@ export default function LineItemsEditor({
 
     return (
         <div className="space-y-3">
-            <div className="hidden grid-cols-[1fr_7rem_8rem_7rem_2.5rem] gap-2 text-xs font-medium text-muted-foreground sm:grid">
+            <div className="hidden grid-cols-[minmax(0,1fr)_7rem_8rem_7rem_2.5rem] gap-2 text-xs font-medium tracking-wide text-muted-foreground uppercase sm:grid">
                 <span>Product</span>
                 <span>Qty (units)</span>
                 <span>{costLabel}</span>
@@ -65,7 +65,7 @@ export default function LineItemsEditor({
                 return (
                     <div
                         key={index}
-                        className="grid gap-2 rounded-md border p-2 sm:grid-cols-[1fr_7rem_8rem_7rem_2.5rem] sm:items-start sm:border-0 sm:p-0"
+                        className="grid items-start gap-2 rounded-md border p-2 sm:grid-cols-[minmax(0,1fr)_7rem_8rem_7rem_2.5rem] sm:border-0 sm:p-0"
                     >
                         <div>
                             <select
@@ -127,7 +127,7 @@ export default function LineItemsEditor({
                                 message={errors[`items.${index}.unit_cost`]}
                             />
                         </div>
-                        <div className="self-center text-right text-sm">
+                        <div className="flex min-h-9 flex-col justify-center text-right text-sm tabular-nums">
                             {formatPkr(
                                 Number(item.quantity_units || 0) *
                                     Number(item.unit_cost || 0),

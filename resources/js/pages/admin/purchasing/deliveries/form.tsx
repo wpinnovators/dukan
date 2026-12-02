@@ -1,12 +1,19 @@
-import { Head, useForm } from '@inertiajs/react';
+import { Link, useForm } from '@inertiajs/react';
 import DeliveryController from '@/actions/App/Http/Controllers/Admin/DeliveryController';
+import PurchaseOrderController from '@/actions/App/Http/Controllers/Admin/PurchaseOrderController';
 import FormField from '@/components/admin/form-field';
+import FormPage, {
+    FormActions,
+    FormSection,
+} from '@/components/admin/form-page';
 import LineItemsEditor from '@/components/admin/line-items-editor';
-import Heading from '@/components/heading';
-import { Button } from '@/components/ui/button';
+import InputError from '@/components/input-error';
 import { Input } from '@/components/ui/input';
 import { index } from '@/routes/admin/deliveries';
 import type { LineItem, Option, ProductOption } from '@/types';
+
+const selectClass =
+    'h-9 w-full rounded-md border bg-transparent px-3 text-sm shadow-xs';
 
 export default function DeliveryForm({
     order,
@@ -48,21 +55,36 @@ export default function DeliveryForm({
     }
 
     return (
-        <>
-            <Head title="Receive stock" />
-            <form
-                onSubmit={submit}
-                className="flex max-w-5xl flex-1 flex-col gap-6 p-4"
-            >
-                <Heading
-                    title={
-                        order
-                            ? `Receive delivery for order #${order.id} (${order.booker})`
-                            : 'Receive stock'
-                    }
-                    description="Enter what actually arrived. Short deliveries leave the order open for the rest. Prices update each product's cost."
-                />
-                <div className="grid gap-6 sm:grid-cols-3">
+        <FormPage
+            title={
+                order
+                    ? `Receive delivery for order #${order.id}`
+                    : 'Receive stock'
+            }
+            description="Enter what actually arrived. Short deliveries leave the order open for the rest. Prices update each product's cost."
+            width="xl"
+            breadcrumbs={[
+                { title: 'Deliveries', href: index() },
+                { title: 'Receive stock', href: DeliveryController.create() },
+            ]}
+            aside={
+                order ? (
+                    <p className="rounded-lg border bg-muted/40 px-4 py-3 text-sm">
+                        Receiving against{' '}
+                        <Link
+                            href={PurchaseOrderController.show(order.id)}
+                            className="font-medium underline"
+                        >
+                            order #{order.id}
+                        </Link>{' '}
+                        from {order.booker}. Lines are pre-filled with what is
+                        still outstanding.
+                    </p>
+                ) : undefined
+            }
+        >
+            <form onSubmit={submit}>
+                <FormSection title="Delivery" columns={3}>
                     <FormField
                         label="Supplier"
                         htmlFor="supplier_id"
@@ -74,7 +96,7 @@ export default function DeliveryForm({
                             onChange={(event) =>
                                 form.setData('supplier_id', event.target.value)
                             }
-                            className="h-9 rounded-md border bg-transparent px-3 text-sm"
+                            className={selectClass}
                         >
                             <option value="">Not specified</option>
                             {suppliers.map((option) => (
@@ -111,38 +133,42 @@ export default function DeliveryForm({
                             }
                         />
                     </FormField>
-                </div>
+                </FormSection>
 
-                <FormField
-                    label="Items received"
-                    error={form.errors.purchase_order_id}
-                >
+                <FormSection title="Items received" columns={1}>
                     <LineItemsEditor
                         items={form.data.items}
                         onChange={(items) => form.setData('items', items)}
                         products={products}
                         errors={form.errors as Record<string, string>}
                     />
-                </FormField>
+                    <InputError message={form.errors.purchase_order_id} />
+                </FormSection>
 
-                <FormField label="Note" htmlFor="note" error={form.errors.note}>
-                    <Input
-                        id="note"
-                        value={form.data.note}
-                        onChange={(event) =>
-                            form.setData('note', event.target.value)
-                        }
-                    />
-                </FormField>
+                <FormSection columns={1}>
+                    <FormField
+                        label="Note"
+                        htmlFor="note"
+                        error={form.errors.note}
+                    >
+                        <Input
+                            id="note"
+                            value={form.data.note}
+                            onChange={(event) =>
+                                form.setData('note', event.target.value)
+                            }
+                        />
+                    </FormField>
+                </FormSection>
 
-                <div>
-                    <Button disabled={form.processing}>Receive stock</Button>
-                </div>
+                <FormActions
+                    cancelHref={
+                        order ? PurchaseOrderController.show(order.id) : index()
+                    }
+                    submitLabel="Receive stock"
+                    processing={form.processing}
+                />
             </form>
-        </>
+        </FormPage>
     );
 }
-
-DeliveryForm.layout = {
-    breadcrumbs: [{ title: 'Deliveries', href: index() }],
-};

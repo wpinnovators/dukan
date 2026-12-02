@@ -1,8 +1,17 @@
 import { Link, router } from '@inertiajs/react';
-import { Lock } from 'lucide-react';
+import {
+    CalendarCheck,
+    Clock,
+    Coins,
+    Lock,
+    PiggyBank,
+    TrendingUp,
+    Wallet,
+} from 'lucide-react';
 import CashClosingController from '@/actions/App/Http/Controllers/Admin/CashClosingController';
+import EmptyRow from '@/components/admin/empty-row';
 import IndexPage from '@/components/admin/index-page';
-import StatCard from '@/components/admin/stat-card';
+import StatCard, { StatGrid } from '@/components/admin/stat-card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -10,6 +19,7 @@ import {
     Table,
     TableBody,
     TableCell,
+    TableFooter,
     TableHead,
     TableHeader,
     TableRow,
@@ -29,6 +39,14 @@ export default function CashIndex({
     summary: CashSummary | null;
 }) {
     const can = useCan();
+    const pending = closings.filter(
+        (closing) => closing.status === 'submitted',
+    ).length;
+    const sum = (key: keyof CashClosing) =>
+        closings.reduce(
+            (total, closing) => total + Number(closing[key] ?? 0),
+            0,
+        );
 
     function finalize(closing: CashClosing) {
         if (
@@ -48,15 +66,21 @@ export default function CashIndex({
         <IndexPage
             title="Daily cash"
             description="End-of-day note count. Sales = cash counted − change kept from yesterday − khata cash received."
+            breadcrumbs={[{ title: 'Daily cash', href: index() }]}
             createHref={CashClosingController.create()}
             createLabel="Count today's cash"
-        >
-            <div className="flex flex-wrap items-end gap-4">
-                <label className="grid gap-1 text-sm">
+            footer={
+                <span className="text-sm text-muted-foreground">
+                    {closings.length} days counted in this month
+                </span>
+            }
+            filters={
+                <label className="flex items-center gap-2 text-sm text-muted-foreground">
                     Month
                     <Input
                         type="month"
                         value={month}
+                        className="w-44"
                         onChange={(event) =>
                             router.get(
                                 index.url(),
@@ -66,31 +90,51 @@ export default function CashIndex({
                         }
                     />
                 </label>
-            </div>
-
-            {summary && (
-                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                    <StatCard
-                        label="Sales this month"
-                        value={formatPkr(summary.total_sales)}
-                        hint={`${summary.days} days counted`}
-                    />
-                    <StatCard
-                        label="Average per day"
-                        value={formatPkr(summary.average_daily_sales)}
-                    />
-                    <StatCard
-                        label="Taken home"
-                        value={formatPkr(summary.total_taken_home)}
-                    />
-                    <StatCard
-                        label="Total savings"
-                        value={formatPkr(summary.savings_to_date)}
-                        hint="Opening savings + all cash taken home"
-                    />
-                </div>
-            )}
-
+            }
+            stats={
+                summary ? (
+                    <StatGrid>
+                        <StatCard
+                            label="Sales this month"
+                            value={formatPkr(summary.total_sales)}
+                            hint={`${summary.days} days counted`}
+                            icon={TrendingUp}
+                            tone="success"
+                        />
+                        <StatCard
+                            label="Average per day"
+                            value={formatPkr(summary.average_daily_sales)}
+                            icon={Coins}
+                        />
+                        <StatCard
+                            label="Taken home"
+                            value={formatPkr(summary.total_taken_home)}
+                            icon={Wallet}
+                        />
+                        <StatCard
+                            label="Total savings"
+                            value={formatPkr(summary.savings_to_date)}
+                            hint="Opening savings + all cash taken home"
+                            icon={PiggyBank}
+                        />
+                    </StatGrid>
+                ) : (
+                    <StatGrid>
+                        <StatCard
+                            label="Days counted"
+                            value={closings.length}
+                            icon={CalendarCheck}
+                        />
+                        <StatCard
+                            label="Waiting for admin check"
+                            value={pending}
+                            icon={Clock}
+                            tone={pending > 0 ? 'warning' : 'default'}
+                        />
+                    </StatGrid>
+                )
+            }
+        >
             <Table>
                 <TableHeader>
                     <TableRow>
@@ -106,19 +150,14 @@ export default function CashIndex({
                         </TableHead>
                         <TableHead className="text-right">Taken home</TableHead>
                         <TableHead>Status</TableHead>
-                        <TableHead />
+                        <TableHead className="text-right">Actions</TableHead>
                     </TableRow>
                 </TableHeader>
                 <TableBody>
                     {closings.length === 0 && (
-                        <TableRow>
-                            <TableCell
-                                colSpan={9}
-                                className="py-8 text-center text-muted-foreground"
-                            >
-                                No cash counted this month.
-                            </TableCell>
-                        </TableRow>
+                        <EmptyRow colSpan={9}>
+                            No cash counted this month.
+                        </EmptyRow>
                     )}
                     {closings.map((closing) => (
                         <TableRow key={closing.id}>
@@ -127,7 +166,7 @@ export default function CashIndex({
                                     href={CashClosingController.create({
                                         query: { date: closing.closing_date },
                                     })}
-                                    className="font-medium underline-offset-4 hover:underline"
+                                    className="font-medium text-primary underline-offset-4 hover:underline"
                                 >
                                     {closing.closing_date}
                                 </Link>
@@ -135,22 +174,22 @@ export default function CashIndex({
                                     {closing.submitted_by?.name}
                                 </div>
                             </TableCell>
-                            <TableCell className="text-right">
+                            <TableCell className="text-right tabular-nums">
                                 {formatPkr(closing.counted_total)}
                             </TableCell>
-                            <TableCell className="text-right text-muted-foreground">
+                            <TableCell className="text-right text-muted-foreground tabular-nums">
                                 {formatPkr(closing.opening_float)}
                             </TableCell>
-                            <TableCell className="text-right text-muted-foreground">
+                            <TableCell className="text-right text-muted-foreground tabular-nums">
                                 {formatPkr(closing.khata_cash_received)}
                             </TableCell>
-                            <TableCell className="text-right font-semibold">
+                            <TableCell className="text-right font-semibold tabular-nums">
                                 {formatPkr(closing.gross_sales)}
                             </TableCell>
-                            <TableCell className="text-right">
+                            <TableCell className="text-right tabular-nums">
                                 {formatPkr(closing.kept_in_shop)}
                             </TableCell>
-                            <TableCell className="text-right">
+                            <TableCell className="text-right tabular-nums">
                                 {formatPkr(closing.taken_home)}
                             </TableCell>
                             <TableCell>
@@ -179,11 +218,29 @@ export default function CashIndex({
                         </TableRow>
                     ))}
                 </TableBody>
+                {closings.length > 0 && (
+                    <TableFooter>
+                        <TableRow>
+                            <TableCell>Month total</TableCell>
+                            <TableCell className="text-right tabular-nums">
+                                {formatPkr(sum('counted_total'))}
+                            </TableCell>
+                            <TableCell />
+                            <TableCell className="text-right tabular-nums">
+                                {formatPkr(sum('khata_cash_received'))}
+                            </TableCell>
+                            <TableCell className="text-right tabular-nums">
+                                {formatPkr(sum('gross_sales'))}
+                            </TableCell>
+                            <TableCell />
+                            <TableCell className="text-right tabular-nums">
+                                {formatPkr(sum('taken_home'))}
+                            </TableCell>
+                            <TableCell colSpan={2} />
+                        </TableRow>
+                    </TableFooter>
+                )}
             </Table>
         </IndexPage>
     );
 }
-
-CashIndex.layout = {
-    breadcrumbs: [{ title: 'Daily cash', href: index() }],
-};

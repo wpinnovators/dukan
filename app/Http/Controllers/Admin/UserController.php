@@ -10,6 +10,7 @@ use App\Http\Requests\Users\StoreUserRequest;
 use App\Http\Requests\Users\UpdateUserRequest;
 use App\Http\Resources\UserResource;
 use App\Models\User;
+use App\Support\ListingStats;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -33,13 +34,14 @@ class UserController extends Controller
             ))
             ->orderBy('name')
             ->orderBy('id')
-            ->paginate(25)
+            ->paginate($this->perPage($request))
             ->withQueryString()
             ->through(fn (User $user) => (new UserResource($user))->resolve());
 
         return Inertia::render('admin/users/index', [
             'users' => $users,
             'filters' => ['search' => $search],
+            'stats' => ListingStats::users(),
         ]);
     }
 

@@ -1,22 +1,24 @@
-import { Form, Head, router } from '@inertiajs/react';
+import { Form, router } from '@inertiajs/react';
 import { Trash2 } from 'lucide-react';
 import LookupController from '@/actions/App/Http/Controllers/Admin/LookupController';
-import Heading from '@/components/heading';
+import DetailPage, { Panel } from '@/components/admin/detail-page';
 import InputError from '@/components/input-error';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { useCan } from '@/hooks/use-can';
 import { index } from '@/routes/admin/lookups';
 import type { Lookup } from '@/types';
 
-function LookupCard({
+function LookupPanel({
     title,
+    singular,
     items,
     form,
     destroyUrl,
 }: {
     title: string;
+    singular: string;
     items: Lookup[];
     form: ReturnType<typeof LookupController.storeCategory.form>;
     destroyUrl: (id: number) => string;
@@ -24,39 +26,43 @@ function LookupCard({
     const can = useCan();
 
     return (
-        <Card>
-            <CardHeader>
-                <CardTitle>{title}</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-                {can('catalog.manage') && (
-                    <Form {...form} resetOnSuccess className="flex gap-2">
-                        {({ processing, errors }) => (
-                            <div className="flex-1 space-y-1">
-                                <div className="flex gap-2">
-                                    <Input
-                                        name="name"
-                                        placeholder={`New ${title.toLowerCase().replace(/s$/, '')}`}
-                                        required
-                                    />
-                                    <Button disabled={processing}>Add</Button>
-                                </div>
-                                <InputError message={errors.name} />
+        <Panel
+            title={title}
+            actions={<Badge variant="secondary">{items.length}</Badge>}
+        >
+            {can('catalog.manage') && (
+                <Form
+                    {...form}
+                    resetOnSuccess
+                    options={{ preserveScroll: true }}
+                    className="border-b p-4"
+                >
+                    {({ processing, errors }) => (
+                        <div className="space-y-1">
+                            <div className="flex gap-2">
+                                <Input
+                                    name="name"
+                                    placeholder={`New ${singular}`}
+                                    aria-label={`New ${singular}`}
+                                    required
+                                />
+                                <Button disabled={processing}>Add</Button>
                             </div>
-                        )}
-                    </Form>
-                )}
-                <ul className="divide-y rounded-md border">
-                    {items.map((item) => (
-                        <li
-                            key={item.id}
-                            className="flex items-center justify-between px-3 py-2 text-sm"
-                        >
-                            <span>
-                                {item.name}
-                                <span className="ml-2 text-xs text-muted-foreground">
-                                    {item.products_count ?? 0} products
-                                </span>
+                            <InputError message={errors.name} />
+                        </div>
+                    )}
+                </Form>
+            )}
+            <ul className="divide-y">
+                {items.map((item) => (
+                    <li
+                        key={item.id}
+                        className="flex items-center justify-between px-4 py-2.5 text-sm"
+                    >
+                        <span className="font-medium">{item.name}</span>
+                        <span className="flex items-center gap-2">
+                            <span className="text-xs text-muted-foreground">
+                                {item.products_count ?? 0} products
                             </span>
                             {can('records.delete') && (
                                 <Button
@@ -73,16 +79,16 @@ function LookupCard({
                                     <Trash2 className="text-destructive" />
                                 </Button>
                             )}
-                        </li>
-                    ))}
-                    {items.length === 0 && (
-                        <li className="px-3 py-4 text-center text-sm text-muted-foreground">
-                            None yet.
-                        </li>
-                    )}
-                </ul>
-            </CardContent>
-        </Card>
+                        </span>
+                    </li>
+                ))}
+                {items.length === 0 && (
+                    <li className="px-4 py-8 text-center text-sm text-muted-foreground">
+                        None yet.
+                    </li>
+                )}
+            </ul>
+        </Panel>
     );
 }
 
@@ -94,36 +100,29 @@ export default function LookupsIndex({
     units: Lookup[];
 }) {
     return (
-        <>
-            <Head title="Categories & units" />
-            <div className="flex flex-1 flex-col gap-4 p-4">
-                <Heading
-                    title="Categories & units"
-                    description="Group products into categories, and define the packs you buy in (box, carton, bag…)."
+        <DetailPage
+            title="Categories & units"
+            description="Group products into categories, and define the packs you buy in (box, carton, bag…)."
+            breadcrumbs={[{ title: 'Categories & units', href: index() }]}
+        >
+            <div className="grid items-start gap-6 md:grid-cols-2">
+                <LookupPanel
+                    title="Categories"
+                    singular="category"
+                    items={categories}
+                    form={LookupController.storeCategory.form()}
+                    destroyUrl={(id) =>
+                        LookupController.destroyCategory.url(id)
+                    }
                 />
-                <div className="grid gap-4 md:grid-cols-2">
-                    <LookupCard
-                        title="Categories"
-                        items={categories}
-                        form={LookupController.storeCategory.form()}
-                        destroyUrl={(id) =>
-                            LookupController.destroyCategory.url(id)
-                        }
-                    />
-                    <LookupCard
-                        title="Units"
-                        items={units}
-                        form={LookupController.storeUnit.form()}
-                        destroyUrl={(id) =>
-                            LookupController.destroyUnit.url(id)
-                        }
-                    />
-                </div>
+                <LookupPanel
+                    title="Units"
+                    singular="unit"
+                    items={units}
+                    form={LookupController.storeUnit.form()}
+                    destroyUrl={(id) => LookupController.destroyUnit.url(id)}
+                />
             </div>
-        </>
+        </DetailPage>
     );
 }
-
-LookupsIndex.layout = {
-    breadcrumbs: [{ title: 'Categories & units', href: index() }],
-};

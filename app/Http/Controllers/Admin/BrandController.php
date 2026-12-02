@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Catalog\BrandRequest;
 use App\Http\Resources\BrandResource;
 use App\Models\Brand;
+use App\Support\ListingStats;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -26,10 +27,11 @@ class BrandController extends Controller
                 ->withCount('products')
                 ->with('bookers', 'suppliers')
                 ->orderBy('name')
-                ->paginate(25)
+                ->paginate($this->perPage($request))
                 ->withQueryString()
                 ->through(fn (Brand $brand) => (new BrandResource($brand))->resolve()),
             'filters' => ['search' => $search],
+            'stats' => ListingStats::brands(),
         ]);
     }
 

@@ -1,32 +1,38 @@
-import { Form, Head } from '@inertiajs/react';
+import { Form } from '@inertiajs/react';
 import BrandController from '@/actions/App/Http/Controllers/Admin/BrandController';
 import FormField from '@/components/admin/form-field';
+import FormPage, {
+    FormActions,
+    FormSection,
+} from '@/components/admin/form-page';
 import OptionSelect, { activeOptions } from '@/components/admin/option-select';
-import Heading from '@/components/heading';
-import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { index } from '@/routes/admin/brands';
 import type { Brand } from '@/types';
 
 export default function BrandForm({ brand }: { brand: Brand | null }) {
-    const title = brand ? `Edit ${brand.name}` : 'Add brand';
-
     return (
-        <>
-            <Head title={title} />
-            <div className="flex max-w-xl flex-1 flex-col gap-4 p-4">
-                <Heading
-                    title={title}
-                    description="Link bookers and suppliers to this brand from their own pages."
-                />
-                <Form
-                    {...(brand
-                        ? BrandController.update.form(brand.id)
-                        : BrandController.store.form())}
-                    className="space-y-6"
-                >
-                    {({ processing, errors }) => (
-                        <>
+        <FormPage
+            title={brand ? `Edit ${brand.name}` : 'Add brand'}
+            description="Link bookers and suppliers to this brand from their own pages."
+            breadcrumbs={[
+                { title: 'Brands', href: index() },
+                {
+                    title: brand ? brand.name : 'Add brand',
+                    href: brand
+                        ? BrandController.edit(brand.id)
+                        : BrandController.create(),
+                },
+            ]}
+        >
+            <Form
+                {...(brand
+                    ? BrandController.update.form(brand.id)
+                    : BrandController.store.form())}
+            >
+                {({ processing, errors }) => (
+                    <>
+                        <FormSection title="Brand details">
                             <FormField
                                 label="Brand name"
                                 htmlFor="name"
@@ -40,40 +46,27 @@ export default function BrandForm({ brand }: { brand: Brand | null }) {
                                     required
                                 />
                             </FormField>
-                            <div className="grid gap-6 sm:grid-cols-2">
-                                <FormField
-                                    label="Company"
-                                    htmlFor="company"
-                                    error={errors.company}
-                                >
-                                    <Input
-                                        id="company"
-                                        name="company"
-                                        defaultValue={brand?.company ?? ''}
-                                    />
-                                </FormField>
-                                <FormField
-                                    label="Phone"
-                                    htmlFor="phone"
-                                    error={errors.phone}
-                                >
-                                    <Input
-                                        id="phone"
-                                        name="phone"
-                                        inputMode="tel"
-                                        defaultValue={brand?.phone ?? ''}
-                                    />
-                                </FormField>
-                            </div>
                             <FormField
-                                label="Notes"
-                                htmlFor="notes"
-                                error={errors.notes}
+                                label="Company"
+                                htmlFor="company"
+                                error={errors.company}
                             >
                                 <Input
-                                    id="notes"
-                                    name="notes"
-                                    defaultValue={brand?.notes ?? ''}
+                                    id="company"
+                                    name="company"
+                                    defaultValue={brand?.company ?? ''}
+                                />
+                            </FormField>
+                            <FormField
+                                label="Phone"
+                                htmlFor="phone"
+                                error={errors.phone}
+                            >
+                                <Input
+                                    id="phone"
+                                    name="phone"
+                                    inputMode="tel"
+                                    defaultValue={brand?.phone ?? ''}
                                 />
                             </FormField>
                             <FormField
@@ -89,17 +82,27 @@ export default function BrandForm({ brand }: { brand: Brand | null }) {
                                     }
                                 />
                             </FormField>
-                            <Button disabled={processing}>
-                                {brand ? 'Save changes' : 'Add brand'}
-                            </Button>
-                        </>
-                    )}
-                </Form>
-            </div>
-        </>
+                            <FormField
+                                label="Notes"
+                                htmlFor="notes"
+                                error={errors.notes}
+                                className="md:col-span-2"
+                            >
+                                <Input
+                                    id="notes"
+                                    name="notes"
+                                    defaultValue={brand?.notes ?? ''}
+                                />
+                            </FormField>
+                        </FormSection>
+                        <FormActions
+                            cancelHref={index()}
+                            submitLabel={brand ? 'Save changes' : 'Add brand'}
+                            processing={processing}
+                        />
+                    </>
+                )}
+            </Form>
+        </FormPage>
     );
 }
-
-BrandForm.layout = {
-    breadcrumbs: [{ title: 'Brands', href: index() }],
-};

@@ -10,6 +10,7 @@ use App\Models\Brand;
 use App\Models\Category;
 use App\Models\Product;
 use App\Models\Unit;
+use App\Support\ListingStats;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -27,7 +28,7 @@ class ProductController extends Controller
                 ->with('brand', 'category', 'unit')
                 ->orderBy('name')
                 ->orderBy('id')
-                ->paginate(25)
+                ->paginate($this->perPage($request))
                 ->withQueryString()
                 ->through(fn (Product $product) => (new ProductResource($product))->resolve()),
             'filters' => [
@@ -36,6 +37,7 @@ class ProductController extends Controller
                 'low_stock' => $request->boolean('low_stock'),
             ],
             'options' => $this->options(),
+            'stats' => ListingStats::products($request->user()),
         ]);
     }
 

@@ -1,9 +1,12 @@
-import { Head, useForm } from '@inertiajs/react';
+import { useForm } from '@inertiajs/react';
 import ShopSettingsController from '@/actions/App/Http/Controllers/Admin/ShopSettingsController';
 import FormField from '@/components/admin/form-field';
-import Heading from '@/components/heading';
-import { Button } from '@/components/ui/button';
+import FormPage, {
+    FormActions,
+    FormSection,
+} from '@/components/admin/form-page';
 import { Input } from '@/components/ui/input';
+import { dashboard } from '@/routes';
 import { edit } from '@/routes/admin/shop-settings';
 import type { ShopSettings } from '@/types';
 
@@ -38,76 +41,77 @@ export default function ShopSettingsPage({
         )?.[1];
 
     return (
-        <>
-            <Head title="Shop settings" />
-            <form
-                onSubmit={submit}
-                className="flex max-w-xl flex-1 flex-col gap-6 p-4"
-            >
-                <Heading
-                    title="Shop settings"
-                    description="Business rules used by daily cash and home expenses."
+        <FormPage
+            title="Shop settings"
+            description="Business rules used by daily cash and home expenses."
+            breadcrumbs={[{ title: 'Shop settings', href: edit() }]}
+        >
+            <form onSubmit={submit}>
+                <FormSection title="Daily cash" columns={1}>
+                    <FormField
+                        label="Notes to count (Rs)"
+                        htmlFor="cash_denominations"
+                        error={denominationError}
+                        hint="Separate with commas, e.g. 5000, 1000, 500, 100, 50, 20, 10"
+                    >
+                        <Input
+                            id="cash_denominations"
+                            value={form.data.cash_denominations}
+                            onChange={(event) =>
+                                form.setData(
+                                    'cash_denominations',
+                                    event.target.value,
+                                )
+                            }
+                        />
+                    </FormField>
+                </FormSection>
+                <FormSection title="Savings & home allowance">
+                    <FormField
+                        label="Opening savings at home (Rs)"
+                        htmlFor="opening_savings"
+                        error={errors.opening_savings}
+                        hint="Savings before you started using the system."
+                    >
+                        <Input
+                            id="opening_savings"
+                            type="number"
+                            min={0}
+                            value={form.data.opening_savings}
+                            onChange={(event) =>
+                                form.setData(
+                                    'opening_savings',
+                                    event.target.value,
+                                )
+                            }
+                        />
+                    </FormField>
+                    <FormField
+                        label="Monthly home allowance (Rs)"
+                        htmlFor="monthly_home_allowance"
+                        error={errors.monthly_home_allowance}
+                        hint="Items (at sale price) plus cash the family may take each month."
+                    >
+                        <Input
+                            id="monthly_home_allowance"
+                            type="number"
+                            min={0}
+                            value={form.data.monthly_home_allowance}
+                            onChange={(event) =>
+                                form.setData(
+                                    'monthly_home_allowance',
+                                    event.target.value,
+                                )
+                            }
+                        />
+                    </FormField>
+                </FormSection>
+                <FormActions
+                    cancelHref={dashboard()}
+                    submitLabel="Save settings"
+                    processing={form.processing}
                 />
-                <FormField
-                    label="Notes to count (Rs)"
-                    htmlFor="cash_denominations"
-                    error={denominationError}
-                    hint="Separate with commas, e.g. 5000, 1000, 500, 100, 50, 20, 10"
-                >
-                    <Input
-                        id="cash_denominations"
-                        value={form.data.cash_denominations}
-                        onChange={(event) =>
-                            form.setData(
-                                'cash_denominations',
-                                event.target.value,
-                            )
-                        }
-                    />
-                </FormField>
-                <FormField
-                    label="Opening savings at home (Rs)"
-                    htmlFor="opening_savings"
-                    error={errors.opening_savings}
-                    hint="Savings before you started using the system. Added to the savings total."
-                >
-                    <Input
-                        id="opening_savings"
-                        type="number"
-                        min={0}
-                        value={form.data.opening_savings}
-                        onChange={(event) =>
-                            form.setData('opening_savings', event.target.value)
-                        }
-                    />
-                </FormField>
-                <FormField
-                    label="Monthly home allowance (Rs)"
-                    htmlFor="monthly_home_allowance"
-                    error={errors.monthly_home_allowance}
-                    hint="Items (at sale price) plus cash the family may take each month."
-                >
-                    <Input
-                        id="monthly_home_allowance"
-                        type="number"
-                        min={0}
-                        value={form.data.monthly_home_allowance}
-                        onChange={(event) =>
-                            form.setData(
-                                'monthly_home_allowance',
-                                event.target.value,
-                            )
-                        }
-                    />
-                </FormField>
-                <div>
-                    <Button disabled={form.processing}>Save settings</Button>
-                </div>
             </form>
-        </>
+        </FormPage>
     );
 }
-
-ShopSettingsPage.layout = {
-    breadcrumbs: [{ title: 'Shop settings', href: edit() }],
-};

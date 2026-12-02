@@ -1,6 +1,6 @@
 import { Head, Link } from '@inertiajs/react';
 import StatCard from '@/components/admin/stat-card';
-import Heading from '@/components/heading';
+import { useBreadcrumbs } from '@/hooks/use-breadcrumbs';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useCan } from '@/hooks/use-can';
@@ -50,16 +50,21 @@ type Summary = {
 
 export default function Dashboard({ summary }: { summary: Summary }) {
     const can = useCan();
+    useBreadcrumbs([]);
 
     return (
         <>
             <Head title="Dashboard" />
-            <div className="flex h-full flex-1 flex-col gap-4 p-4">
+            <div className="flex h-full flex-1 flex-col gap-6 p-4 md:p-6">
                 <div className="flex flex-wrap items-start justify-between gap-4">
-                    <Heading
-                        title={`${summary.weekday}, ${summary.date}`}
-                        description="Today at the shop"
-                    />
+                    <div className="space-y-1">
+                        <h1 className="text-2xl font-semibold tracking-tight">
+                            {summary.weekday}, {summary.date}
+                        </h1>
+                        <p className="text-sm text-muted-foreground">
+                            Today at the shop
+                        </p>
+                    </div>
                     {!summary.cash_counted_today && can('cash.submit') && (
                         <Button asChild>
                             <Link href={cashCreate()}>Count today's cash</Link>
@@ -67,7 +72,7 @@ export default function Dashboard({ summary }: { summary: Summary }) {
                     )}
                 </div>
 
-                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
                     {summary.sales && (
                         <StatCard
                             label="Sales this month"

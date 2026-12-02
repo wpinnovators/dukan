@@ -1,10 +1,12 @@
-import { Form, Head } from '@inertiajs/react';
+import { Form } from '@inertiajs/react';
 import SupplierController from '@/actions/App/Http/Controllers/Admin/SupplierController';
 import CheckboxGroup from '@/components/admin/checkbox-group';
 import FormField from '@/components/admin/form-field';
+import FormPage, {
+    FormActions,
+    FormSection,
+} from '@/components/admin/form-page';
 import OptionSelect, { activeOptions } from '@/components/admin/option-select';
-import Heading from '@/components/heading';
-import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 
 import { index } from '@/routes/admin/suppliers';
@@ -17,47 +19,53 @@ export default function SupplierForm({
     supplier: Supplier | null;
     brands: Option[];
 }) {
-    const title = record ? `Edit ${record.name}` : 'Add supplier';
-
     return (
-        <>
-            <Head title={title} />
-            <div className="flex max-w-2xl flex-1 flex-col gap-4 p-4">
-                <Heading title={title} />
-                <Form
-                    {...(record
-                        ? SupplierController.update.form(record.id)
-                        : SupplierController.store.form())}
-                    className="space-y-6"
-                >
-                    {({ processing, errors }) => (
-                        <>
-                            <div className="grid gap-6 sm:grid-cols-2">
-                                <FormField
-                                    label="Name"
-                                    htmlFor="name"
-                                    error={errors.name}
-                                >
-                                    <Input
-                                        id="name"
-                                        name="name"
-                                        defaultValue={record?.name}
-                                        required
-                                    />
-                                </FormField>
-                                <FormField
-                                    label="Phone"
-                                    htmlFor="phone"
-                                    error={errors.phone}
-                                >
-                                    <Input
-                                        id="phone"
-                                        name="phone"
-                                        inputMode="tel"
-                                        defaultValue={record?.phone ?? ''}
-                                    />
-                                </FormField>
-                            </div>
+        <FormPage
+            title={record ? `Edit ${record.name}` : 'Add supplier'}
+            width="lg"
+            breadcrumbs={[
+                { title: 'Suppliers', href: index() },
+                {
+                    title: record ? record.name : 'Add supplier',
+                    href: record
+                        ? SupplierController.edit(record.id)
+                        : SupplierController.create(),
+                },
+            ]}
+        >
+            <Form
+                {...(record
+                    ? SupplierController.update.form(record.id)
+                    : SupplierController.store.form())}
+            >
+                {({ processing, errors }) => (
+                    <>
+                        <FormSection title="Contact">
+                            <FormField
+                                label="Name"
+                                htmlFor="name"
+                                error={errors.name}
+                            >
+                                <Input
+                                    id="name"
+                                    name="name"
+                                    defaultValue={record?.name}
+                                    required
+                                />
+                            </FormField>
+                            <FormField
+                                label="Phone"
+                                htmlFor="phone"
+                                error={errors.phone}
+                            >
+                                <Input
+                                    id="phone"
+                                    name="phone"
+                                    inputMode="tel"
+                                    placeholder="03001234567"
+                                    defaultValue={record?.phone ?? ''}
+                                />
+                            </FormField>
                             <FormField
                                 label="Distributor / company"
                                 htmlFor="company"
@@ -67,28 +75,6 @@ export default function SupplierForm({
                                     id="company"
                                     name="company"
                                     defaultValue={record?.company ?? ''}
-                                />
-                            </FormField>
-
-                            <FormField label="Brands" error={errors.brand_ids}>
-                                <CheckboxGroup
-                                    name="brand_ids"
-                                    columns={3}
-                                    options={brands}
-                                    defaultValues={(record?.brands ?? []).map(
-                                        (b) => String(b.id),
-                                    )}
-                                />
-                            </FormField>
-                            <FormField
-                                label="Notes"
-                                htmlFor="notes"
-                                error={errors.notes}
-                            >
-                                <Input
-                                    id="notes"
-                                    name="notes"
-                                    defaultValue={record?.notes ?? ''}
                                 />
                             </FormField>
                             <FormField
@@ -104,17 +90,51 @@ export default function SupplierForm({
                                     }
                                 />
                             </FormField>
-                            <Button disabled={processing}>
-                                {record ? 'Save changes' : 'Add supplier'}
-                            </Button>
-                        </>
-                    )}
-                </Form>
-            </div>
-        </>
+                        </FormSection>
+
+                        <FormSection
+                            title="Brands"
+                            description="Brands this supplier delivers for."
+                            columns={1}
+                        >
+                            <FormField
+                                label="Brands"
+                                hideLabel
+                                error={errors.brand_ids}
+                            >
+                                <CheckboxGroup
+                                    name="brand_ids"
+                                    columns={3}
+                                    options={brands}
+                                    defaultValues={(record?.brands ?? []).map(
+                                        (b) => String(b.id),
+                                    )}
+                                />
+                            </FormField>
+                        </FormSection>
+                        <FormSection columns={1}>
+                            <FormField
+                                label="Notes"
+                                htmlFor="notes"
+                                error={errors.notes}
+                            >
+                                <Input
+                                    id="notes"
+                                    name="notes"
+                                    defaultValue={record?.notes ?? ''}
+                                />
+                            </FormField>
+                        </FormSection>
+                        <FormActions
+                            cancelHref={index()}
+                            submitLabel={
+                                record ? 'Save changes' : 'Add supplier'
+                            }
+                            processing={processing}
+                        />
+                    </>
+                )}
+            </Form>
+        </FormPage>
     );
 }
-
-SupplierForm.layout = {
-    breadcrumbs: [{ title: 'Suppliers', href: index() }],
-};

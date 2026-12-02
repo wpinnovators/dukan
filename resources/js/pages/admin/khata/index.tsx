@@ -1,8 +1,11 @@
 import { Link } from '@inertiajs/react';
+import { AlarmClock, AlertOctagon, BookUser, Wallet } from 'lucide-react';
 import KhataController from '@/actions/App/Http/Controllers/Admin/KhataController';
+import { Panel } from '@/components/admin/detail-page';
+import EmptyRow from '@/components/admin/empty-row';
 import IndexPage from '@/components/admin/index-page';
+import StatCard, { StatGrid } from '@/components/admin/stat-card';
 import { Badge } from '@/components/ui/badge';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import {
     Table,
     TableBody,
@@ -15,7 +18,15 @@ import { formatPkr } from '@/lib/format';
 import { index } from '@/routes/admin/khata';
 import type { KhataAccount, Paginated } from '@/types';
 
-function DueCard({
+type Stats = {
+    total_outstanding: number;
+    accounts: number;
+    over_limit: number;
+    due_soon: number;
+    overdue: number;
+};
+
+function DueList({
     title,
     accounts,
     empty,
@@ -27,53 +38,55 @@ function DueCard({
     tone: 'warning' | 'danger';
 }) {
     return (
-        <Card>
-            <CardHeader>
-                <CardTitle
-                    className={
-                        tone === 'danger'
-                            ? 'text-destructive'
-                            : 'text-amber-600'
+        <Panel
+            title={title}
+            actions={
+                <Badge
+                    variant={
+                        tone === 'danger' && accounts.length > 0
+                            ? 'destructive'
+                            : 'secondary'
                     }
                 >
-                    {title} ({accounts.length})
-                </CardTitle>
-            </CardHeader>
-            <CardContent>
-                {accounts.length === 0 ? (
-                    <p className="text-sm text-muted-foreground">{empty}</p>
-                ) : (
-                    <ul className="divide-y text-sm">
-                        {accounts.map((account) => (
-                            <li
-                                key={account.id}
-                                className="flex items-center justify-between py-2"
+                    {accounts.length}
+                </Badge>
+            }
+        >
+            {accounts.length === 0 ? (
+                <p className="p-6 text-center text-sm text-muted-foreground">
+                    {empty}
+                </p>
+            ) : (
+                <ul className="divide-y text-sm">
+                    {accounts.map((account) => (
+                        <li
+                            key={account.id}
+                            className="flex items-center justify-between gap-4 px-4 py-2.5"
+                        >
+                            <Link
+                                href={KhataController.show(account.id)}
+                                className="min-w-0 truncate font-medium underline-offset-4 hover:underline"
                             >
-                                <Link
-                                    href={KhataController.show(account.id)}
-                                    className="underline-offset-4 hover:underline"
-                                >
-                                    {account.full_name}
-                                    <span className="ml-2 text-xs text-muted-foreground">
-                                        {account.phone}
-                                    </span>
-                                </Link>
-                                <span className="text-right">
-                                    <span className="font-medium">
-                                        {formatPkr(account.balance)}
-                                    </span>
-                                    <span className="block text-xs text-muted-foreground">
-                                        {tone === 'danger'
-                                            ? `was due on day ${account.payment_day}`
-                                            : `due ${account.next_due_date}`}
-                                    </span>
+                                {account.full_name}
+                                <span className="ml-2 font-normal text-muted-foreground">
+                                    {account.phone}
                                 </span>
-                            </li>
-                        ))}
-                    </ul>
-                )}
-            </CardContent>
-        </Card>
+                            </Link>
+                            <span className="shrink-0 text-right">
+                                <span className="font-medium tabular-nums">
+                                    {formatPkr(account.balance)}
+                                </span>
+                                <span className="block text-xs text-muted-foreground">
+                                    {tone === 'danger'
+                                        ? `was due on day ${account.payment_day}`
+                                        : `due ${account.next_due_date}`}
+                                </span>
+                            </span>
+                        </li>
+                    ))}
+                </ul>
+            )}
+        </Panel>
     );
 }
 
@@ -82,11 +95,13 @@ export default function KhataIndex({
     filters,
     dueSoon,
     overdue,
+    stats,
 }: {
     accounts: Paginated<KhataAccount>;
     filters: { search: string };
     dueSoon: KhataAccount[];
     overdue: KhataAccount[];
+    stats: Stats;
 }) {
     return (
         <IndexPage
@@ -98,21 +113,53 @@ export default function KhataIndex({
             search={filters.search}
             searchPlaceholder="Search name or phone…"
             paginator={accounts}
+            stats={
+                <StatGrid>
+                    <StatCard
+                        label="Total outstanding"
+                        value={formatPkr(stats.total_outstanding)}
+                        icon={Wallet}
+                        hint={`${stats.accounts} active accounts`}
+                    />
+                    <StatCard
+                        label="Overdue"
+                        value={stats.overdue}
+                        icon={AlertOctagon}
+                        tone={stats.overdue > 0 ? 'danger' : 'default'}
+                    />
+                    <StatCard
+                        label="Due this week"
+                        value={stats.due_soon}
+                        icon={AlarmClock}
+                        tone={stats.due_soon > 0 ? 'warning' : 'default'}
+                    />
+                    <StatCard
+                        label="Over limit"
+                        value={stats.over_limit}
+                        icon={BookUser}
+                        tone={stats.over_limit > 0 ? 'warning' : 'default'}
+                    />
+                </StatGrid>
+            }
+            before={
+                (overdue.length > 0 || dueSoon.length > 0) && (
+                    <div className="grid items-start gap-4 lg:grid-cols-2">
+                        <DueList
+                            title="Overdue"
+                            accounts={overdue}
+                            empty="No one has missed their payment date."
+                            tone="danger"
+                        />
+                        <DueList
+                            title="Due in the next 7 days"
+                            accounts={dueSoon}
+                            empty="No payments due this week."
+                            tone="warning"
+                        />
+                    </div>
+                )
+            }
         >
-            <div className="grid gap-4 md:grid-cols-2">
-                <DueCard
-                    title="Overdue"
-                    accounts={overdue}
-                    empty="No one has missed their payment date."
-                    tone="danger"
-                />
-                <DueCard
-                    title="Due in the next 7 days"
-                    accounts={dueSoon}
-                    empty="No payments due this week."
-                    tone="warning"
-                />
-            </div>
             <Table>
                 <TableHeader>
                     <TableRow>
@@ -126,47 +173,53 @@ export default function KhataIndex({
                 </TableHeader>
                 <TableBody>
                     {accounts.data.length === 0 && (
-                        <TableRow>
-                            <TableCell
-                                colSpan={6}
-                                className="py-8 text-center text-muted-foreground"
-                            >
-                                No khata accounts yet.
-                            </TableCell>
-                        </TableRow>
+                        <EmptyRow colSpan={6}>
+                            No khata accounts found.
+                        </EmptyRow>
                     )}
                     {accounts.data.map((account) => (
                         <TableRow key={account.id}>
                             <TableCell>
                                 <Link
                                     href={KhataController.show(account.id)}
-                                    className="font-medium underline-offset-4 hover:underline"
+                                    className="font-medium text-primary underline-offset-4 hover:underline"
                                 >
                                     {account.full_name}
                                 </Link>
                             </TableCell>
                             <TableCell>{account.phone}</TableCell>
-                            <TableCell className="text-right font-medium">
+                            <TableCell className="text-right font-medium tabular-nums">
                                 {formatPkr(account.balance)}
                             </TableCell>
-                            <TableCell className="text-right">
+                            <TableCell className="text-right tabular-nums">
                                 {Number(account.monthly_limit) > 0
                                     ? formatPkr(account.monthly_limit)
                                     : 'No limit'}
                             </TableCell>
                             <TableCell>Day {account.payment_day}</TableCell>
-                            <TableCell className="space-x-1">
-                                {!account.is_active && (
-                                    <Badge variant="outline">Inactive</Badge>
-                                )}
-                                {account.is_overdue && (
-                                    <Badge variant="destructive">Overdue</Badge>
-                                )}
-                                {account.is_over_limit && (
-                                    <Badge variant="secondary">
-                                        Over limit
-                                    </Badge>
-                                )}
+                            <TableCell>
+                                <div className="flex flex-wrap gap-1">
+                                    {!account.is_active && (
+                                        <Badge variant="outline">
+                                            Inactive
+                                        </Badge>
+                                    )}
+                                    {account.is_overdue && (
+                                        <Badge variant="destructive">
+                                            Overdue
+                                        </Badge>
+                                    )}
+                                    {account.is_over_limit && (
+                                        <Badge variant="secondary">
+                                            Over limit
+                                        </Badge>
+                                    )}
+                                    {account.is_active &&
+                                        !account.is_overdue &&
+                                        !account.is_over_limit && (
+                                            <Badge variant="outline">OK</Badge>
+                                        )}
+                                </div>
                             </TableCell>
                         </TableRow>
                     ))}
@@ -175,7 +228,3 @@ export default function KhataIndex({
         </IndexPage>
     );
 }
-
-KhataIndex.layout = {
-    breadcrumbs: [{ title: 'Khata', href: index() }],
-};

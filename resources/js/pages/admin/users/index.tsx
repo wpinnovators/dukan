@@ -1,12 +1,12 @@
-import { Head, Link, router, usePage } from '@inertiajs/react';
-import { Pencil, Plus, Trash2 } from 'lucide-react';
-import { useState } from 'react';
+import { usePage } from '@inertiajs/react';
+import { ShieldCheck, UserCheck, UserX, Users } from 'lucide-react';
 import UserController from '@/actions/App/Http/Controllers/Admin/UserController';
-import Heading from '@/components/heading';
-import Pagination from '@/components/pagination';
+import EmptyRow from '@/components/admin/empty-row';
+import IndexPage from '@/components/admin/index-page';
+import RowActions from '@/components/admin/row-actions';
+import StatCard, { StatGrid } from '@/components/admin/stat-card';
+import StatusBadge from '@/components/admin/status-badge';
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import {
     Table,
     TableBody,
@@ -18,134 +18,113 @@ import {
 import { index } from '@/routes/admin/users';
 import type { Paginated, StaffUser } from '@/types';
 
+type Stats = {
+    total: number;
+    administrators: number;
+    salesmen: number;
+    inactive: number;
+};
+
 export default function UsersIndex({
     users,
     filters,
+    stats,
 }: {
     users: Paginated<StaffUser>;
     filters: { search: string };
+    stats: Stats;
 }) {
     const { auth } = usePage().props;
-    const [search, setSearch] = useState(filters.search);
-
-    function submitSearch(event: React.FormEvent) {
-        event.preventDefault();
-        router.get(
-            index.url(),
-            { search: search || undefined },
-            { preserveState: true, replace: true },
-        );
-    }
-
-    function remove(user: StaffUser) {
-        if (confirm(`Remove ${user.name}? This cannot be undone.`)) {
-            router.delete(UserController.destroy.url(user.id), {
-                preserveScroll: true,
-            });
-        }
-    }
 
     return (
-        <>
-            <Head title="Users" />
-            <div className="flex flex-1 flex-col gap-4 p-4">
-                <div className="flex flex-wrap items-start justify-between gap-4">
-                    <Heading
-                        title="Users"
-                        description="Staff accounts and their roles"
+        <IndexPage
+            title="Users"
+            description="Staff accounts and their roles. Salesmen sign in to the mobile app with their phone or email."
+            createHref={UserController.create()}
+            createLabel="Add user"
+            searchUrl={index.url()}
+            search={filters.search}
+            searchPlaceholder="Search name, email or phone…"
+            paginator={users}
+            stats={
+                <StatGrid>
+                    <StatCard
+                        label="Staff accounts"
+                        value={stats.total}
+                        icon={Users}
                     />
-                    <Button asChild>
-                        <Link href={UserController.create()}>
-                            <Plus /> Add user
-                        </Link>
-                    </Button>
-                </div>
-
-                <form onSubmit={submitSearch} className="max-w-sm">
-                    <Input
-                        type="search"
-                        placeholder="Search name, email or phone…"
-                        value={search}
-                        onChange={(event) => setSearch(event.target.value)}
+                    <StatCard
+                        label="Administrators"
+                        value={stats.administrators}
+                        icon={ShieldCheck}
                     />
-                </form>
-
-                <Table>
-                    <TableHeader>
-                        <TableRow>
-                            <TableHead>Name</TableHead>
-                            <TableHead>Email</TableHead>
-                            <TableHead>Phone</TableHead>
-                            <TableHead>Role</TableHead>
-                            <TableHead>Status</TableHead>
-                            <TableHead className="text-right">
-                                Actions
-                            </TableHead>
-                        </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                        {users.data.length === 0 && (
-                            <TableRow>
-                                <TableCell
-                                    colSpan={6}
-                                    className="py-8 text-center text-muted-foreground"
-                                >
-                                    No users found.
-                                </TableCell>
-                            </TableRow>
-                        )}
-                        {users.data.map((user) => (
-                            <TableRow key={user.id}>
-                                <TableCell className="font-medium">
-                                    {user.name}
-                                </TableCell>
-                                <TableCell>{user.email ?? '—'}</TableCell>
-                                <TableCell>{user.phone ?? '—'}</TableCell>
-                                <TableCell className="capitalize">
+                    <StatCard
+                        label="Salesmen"
+                        value={stats.salesmen}
+                        icon={UserCheck}
+                        tone="success"
+                    />
+                    <StatCard
+                        label="Inactive"
+                        value={stats.inactive}
+                        icon={UserX}
+                        tone={stats.inactive > 0 ? 'warning' : 'default'}
+                    />
+                </StatGrid>
+            }
+        >
+            <Table>
+                <TableHeader>
+                    <TableRow>
+                        <TableHead>Name</TableHead>
+                        <TableHead>Email</TableHead>
+                        <TableHead>Phone</TableHead>
+                        <TableHead>Role</TableHead>
+                        <TableHead>Status</TableHead>
+                        <TableHead className="text-right">Actions</TableHead>
+                    </TableRow>
+                </TableHeader>
+                <TableBody>
+                    {users.data.length === 0 && (
+                        <EmptyRow colSpan={6}>No users found.</EmptyRow>
+                    )}
+                    {users.data.map((user) => (
+                        <TableRow key={user.id}>
+                            <TableCell className="font-medium">
+                                {user.name}
+                                {user.id === auth.user.id && (
+                                    <span className="ml-2 text-xs text-muted-foreground">
+                                        (you)
+                                    </span>
+                                )}
+                            </TableCell>
+                            <TableCell>{user.email ?? '—'}</TableCell>
+                            <TableCell>{user.phone ?? '—'}</TableCell>
+                            <TableCell>
+                                <Badge variant="outline" className="capitalize">
                                     {user.role ?? '—'}
-                                </TableCell>
-                                <TableCell>
-                                    <Badge
-                                        variant={
-                                            user.is_active
-                                                ? 'secondary'
-                                                : 'destructive'
-                                        }
-                                    >
-                                        {user.is_active ? 'Active' : 'Inactive'}
-                                    </Badge>
-                                </TableCell>
-                                <TableCell className="space-x-1 text-right">
-                                    <Button variant="ghost" size="icon" asChild>
-                                        <Link
-                                            href={UserController.edit(user.id)}
-                                            aria-label={`Edit ${user.name}`}
-                                        >
-                                            <Pencil />
-                                        </Link>
-                                    </Button>
-                                    {user.id !== auth.user.id && (
-                                        <Button
-                                            variant="ghost"
-                                            size="icon"
-                                            onClick={() => remove(user)}
-                                            aria-label={`Remove ${user.name}`}
-                                        >
-                                            <Trash2 className="text-destructive" />
-                                        </Button>
-                                    )}
-                                </TableCell>
-                            </TableRow>
-                        ))}
-                    </TableBody>
-                </Table>
-
-                <Pagination paginator={users} />
-            </div>
-        </>
+                                </Badge>
+                            </TableCell>
+                            <TableCell>
+                                <StatusBadge active={user.is_active} />
+                            </TableCell>
+                            <TableCell>
+                                <RowActions
+                                    label={user.name}
+                                    editHref={UserController.edit(user.id)}
+                                    deleteUrl={
+                                        user.id === auth.user.id
+                                            ? undefined
+                                            : UserController.destroy.url(
+                                                  user.id,
+                                              )
+                                    }
+                                />
+                            </TableCell>
+                        </TableRow>
+                    ))}
+                </TableBody>
+            </Table>
+        </IndexPage>
     );
 }
-
-UsersIndex.layout = {
-    breadcrumbs: [{ title: 'Users', href: index() }],
-};
