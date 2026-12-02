@@ -2,11 +2,15 @@ import { Link } from '@inertiajs/react';
 import {
     ClipboardList,
     LayoutGrid,
+    ListChecks,
     Package,
+    PackageCheck,
     Shapes,
+    ShoppingCart,
     Tags,
     Truck,
     Users,
+    Wallet,
     Warehouse,
 } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
@@ -25,7 +29,11 @@ import { useCan } from '@/hooks/use-can';
 import { dashboard } from '@/routes';
 import { index as bookersIndex } from '@/routes/admin/bookers';
 import { index as brandsIndex } from '@/routes/admin/brands';
+import { index as deliveriesIndex } from '@/routes/admin/deliveries';
 import { index as inventoryIndex } from '@/routes/admin/inventory';
+import { index as payablesIndex } from '@/routes/admin/payables';
+import { index as ordersIndex } from '@/routes/admin/purchase-orders';
+import { reorder as reorderReport } from '@/routes/admin/reports';
 import { index as lookupsIndex } from '@/routes/admin/lookups';
 import { index as productsIndex } from '@/routes/admin/products';
 import { index as suppliersIndex } from '@/routes/admin/suppliers';
@@ -46,6 +54,35 @@ const navGroups: NavGroup[] = [
                 href: inventoryIndex(),
                 icon: Warehouse,
                 permission: 'reports.stock',
+            },
+        ],
+    },
+    {
+        label: 'Purchasing',
+        items: [
+            {
+                title: 'What to order',
+                href: reorderReport(),
+                icon: ListChecks,
+                permission: 'reports.stock',
+            },
+            {
+                title: 'Purchase orders',
+                href: ordersIndex(),
+                icon: ShoppingCart,
+                permission: 'purchasing.manage',
+            },
+            {
+                title: 'Deliveries',
+                href: deliveriesIndex(),
+                icon: PackageCheck,
+                permission: 'purchasing.manage',
+            },
+            {
+                title: 'Payables',
+                href: payablesIndex(),
+                icon: Wallet,
+                permission: 'payables.manage',
             },
         ],
     },

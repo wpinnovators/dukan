@@ -4,8 +4,12 @@ use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\BookerController;
 use App\Http\Controllers\Api\V1\BrandController;
 use App\Http\Controllers\Api\V1\CategoryController;
+use App\Http\Controllers\Api\V1\DeliveryController;
 use App\Http\Controllers\Api\V1\InventoryController;
+use App\Http\Controllers\Api\V1\PayableController;
 use App\Http\Controllers\Api\V1\ProductController;
+use App\Http\Controllers\Api\V1\PurchaseOrderController;
+use App\Http\Controllers\Api\V1\ReportController;
 use App\Http\Controllers\Api\V1\SupplierController;
 use App\Http\Controllers\Api\V1\UnitController;
 use App\Http\Controllers\Api\V1\UserController;
@@ -36,5 +40,16 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
         Route::post('products/{product}/stock-adjustments', [InventoryController::class, 'adjust'])->name('inventory.adjust');
         Route::get('inventory/movements', [InventoryController::class, 'movements'])->name('inventory.movements');
         Route::get('inventory/low-stock', [InventoryController::class, 'lowStock'])->name('inventory.low-stock');
+
+        // Purchasing
+        Route::apiResource('purchase-orders', PurchaseOrderController::class)->except('destroy');
+        Route::post('purchase-orders/{purchase_order}/cancel', [PurchaseOrderController::class, 'cancel'])->name('purchase-orders.cancel');
+        Route::apiResource('deliveries', DeliveryController::class)->only(['index', 'store', 'show']);
+        Route::get('payables', [PayableController::class, 'index'])->name('payables.index');
+        Route::get('brands/{brand}/ledger', [PayableController::class, 'ledger'])->name('payables.ledger');
+        Route::post('brands/{brand}/ledger', [PayableController::class, 'store'])->name('payables.store');
+
+        // Reports
+        Route::get('reports/reorder', [ReportController::class, 'reorder'])->name('reports.reorder');
     });
 });

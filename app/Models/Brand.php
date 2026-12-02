@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Models\Concerns\Searchable;
 use Database\Factories\BrandFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -19,6 +20,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string|null $phone
  * @property string|null $notes
  * @property bool $is_active
+ * @property-read string|null $balance Amount owed (only when selected via withBalance())
  */
 #[Fillable(['name', 'company', 'phone', 'notes', 'is_active'])]
 class Brand extends Model
@@ -67,5 +69,37 @@ class Brand extends Model
     public function suppliers(): BelongsToMany
     {
         return $this->belongsToMany(Supplier::class);
+    }
+
+    /**
+     * @return HasMany<BrandLedgerEntry, $this>
+     */
+    public function ledgerEntries(): HasMany
+    {
+        return $this->hasMany(BrandLedgerEntry::class);
+    }
+
+    /**
+     * Add a `balance` column: bills and adjustments minus payments (what the shop owes the brand).
+     *
+     * @param  Builder<Brand>  $query
+     */
+    public function scopeWithBalance(Builder $query): void
+    {
+        $query->addSelect([
+            'balance' => BrandLedgerEntry::query()
+                ->selectRaw("COALESCE(SUM(CASE WHEN type = 'payment' THEN -amount ELSE amount END), 0)")
+                ->whereColumn('brand_id', 'brands.id'),
+        ]);
+    }
+
+    /**
+     * The amount currently owed to this brand.
+     */
+    public function outstandingBalance(): float
+    {
+        return (float) $this->ledgerEntries()
+            ->selectRaw("COALESCE(SUM(CASE WHEN type = 'payment' THEN -amount ELSE amount END), 0) as balance")
+            ->value('balance');
     }
 }

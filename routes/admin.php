@@ -2,9 +2,13 @@
 
 use App\Http\Controllers\Admin\BookerController;
 use App\Http\Controllers\Admin\BrandController;
+use App\Http\Controllers\Admin\DeliveryController;
 use App\Http\Controllers\Admin\InventoryController;
 use App\Http\Controllers\Admin\LookupController;
+use App\Http\Controllers\Admin\PayableController;
 use App\Http\Controllers\Admin\ProductController;
+use App\Http\Controllers\Admin\PurchaseOrderController;
+use App\Http\Controllers\Admin\ReorderReportController;
 use App\Http\Controllers\Admin\SupplierController;
 use App\Http\Controllers\Admin\UserController;
 use Illuminate\Support\Facades\Route;
@@ -28,4 +32,15 @@ Route::middleware(['auth', 'verified'])->prefix('admin')->name('admin.')->group(
     Route::get('inventory/movements', [InventoryController::class, 'movements'])->name('inventory.movements');
     Route::post('inventory/open-box', [InventoryController::class, 'openBox'])->name('inventory.open-box');
     Route::post('inventory/{product}/adjust', [InventoryController::class, 'adjust'])->name('inventory.adjust');
+
+    // Purchasing
+    Route::resource('purchase-orders', PurchaseOrderController::class)->except('destroy');
+    Route::post('purchase-orders/{purchase_order}/cancel', [PurchaseOrderController::class, 'cancel'])->name('purchase-orders.cancel');
+    Route::resource('deliveries', DeliveryController::class)->only(['index', 'create', 'store', 'show']);
+    Route::get('payables', [PayableController::class, 'index'])->name('payables.index');
+    Route::get('payables/{brand}', [PayableController::class, 'show'])->name('payables.show');
+    Route::post('payables/{brand}', [PayableController::class, 'store'])->name('payables.store');
+
+    // Reports
+    Route::get('reports/reorder', ReorderReportController::class)->name('reports.reorder');
 });
