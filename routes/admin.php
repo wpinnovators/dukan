@@ -27,8 +27,10 @@ Route::middleware(['auth', 'verified'])->prefix('admin')->name('admin.')->group(
     Route::resource('products', ProductController::class)->except('show');
     Route::get('lookups', [LookupController::class, 'index'])->name('lookups.index');
     Route::post('lookups/categories', [LookupController::class, 'storeCategory'])->name('lookups.categories.store');
+    Route::put('lookups/categories/{category}', [LookupController::class, 'updateCategory'])->name('lookups.categories.update');
     Route::delete('lookups/categories/{category}', [LookupController::class, 'destroyCategory'])->name('lookups.categories.destroy');
     Route::post('lookups/units', [LookupController::class, 'storeUnit'])->name('lookups.units.store');
+    Route::put('lookups/units/{unit}', [LookupController::class, 'updateUnit'])->name('lookups.units.update');
     Route::delete('lookups/units/{unit}', [LookupController::class, 'destroyUnit'])->name('lookups.units.destroy');
 
     // Inventory

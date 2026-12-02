@@ -36,6 +36,15 @@ class LookupController extends Controller
         return to_route('admin.lookups.index');
     }
 
+    public function updateCategory(CategoryRequest $request, Category $category): RedirectResponse
+    {
+        $category->update($request->validated());
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Category renamed to :name.', ['name' => $category->name])]);
+
+        return to_route('admin.lookups.index');
+    }
+
     public function destroyCategory(Category $category): RedirectResponse
     {
         Gate::authorize('delete', $category);
@@ -48,6 +57,15 @@ class LookupController extends Controller
     public function storeUnit(UnitRequest $request): RedirectResponse
     {
         Unit::create($request->validated());
+
+        return to_route('admin.lookups.index');
+    }
+
+    public function updateUnit(UnitRequest $request, Unit $unit): RedirectResponse
+    {
+        $unit->update($request->validated());
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Unit renamed to :name.', ['name' => $unit->name])]);
 
         return to_route('admin.lookups.index');
     }
