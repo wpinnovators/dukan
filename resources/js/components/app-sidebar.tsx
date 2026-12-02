@@ -1,11 +1,13 @@
 import { Link } from '@inertiajs/react';
 import {
+    Banknote,
     BookUser,
     ClipboardList,
     LayoutGrid,
     ListChecks,
     Package,
     PackageCheck,
+    Settings2,
     Shapes,
     ShoppingCart,
     Tags,
@@ -30,12 +32,14 @@ import { useCan } from '@/hooks/use-can';
 import { dashboard } from '@/routes';
 import { index as bookersIndex } from '@/routes/admin/bookers';
 import { index as brandsIndex } from '@/routes/admin/brands';
+import { index as cashIndex } from '@/routes/admin/cash';
 import { index as deliveriesIndex } from '@/routes/admin/deliveries';
 import { index as inventoryIndex } from '@/routes/admin/inventory';
 import { index as khataIndex } from '@/routes/admin/khata';
 import { index as payablesIndex } from '@/routes/admin/payables';
 import { index as ordersIndex } from '@/routes/admin/purchase-orders';
 import { reorder as reorderReport } from '@/routes/admin/reports';
+import { edit as shopSettingsEdit } from '@/routes/admin/shop-settings';
 import { index as lookupsIndex } from '@/routes/admin/lookups';
 import { index as productsIndex } from '@/routes/admin/products';
 import { index as suppliersIndex } from '@/routes/admin/suppliers';
@@ -56,6 +60,12 @@ const navGroups: NavGroup[] = [
                 href: inventoryIndex(),
                 icon: Warehouse,
                 permission: 'reports.stock',
+            },
+            {
+                title: 'Daily cash',
+                href: cashIndex(),
+                icon: Banknote,
+                permission: 'cash.submit',
             },
             {
                 title: 'Khata',
@@ -116,6 +126,12 @@ const navGroups: NavGroup[] = [
                 href: usersIndex(),
                 icon: Users,
                 permission: 'users.manage',
+            },
+            {
+                title: 'Shop settings',
+                href: shopSettingsEdit(),
+                icon: Settings2,
+                permission: 'settings.manage',
             },
         ],
     },

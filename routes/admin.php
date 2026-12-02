@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\BookerController;
 use App\Http\Controllers\Admin\BrandController;
+use App\Http\Controllers\Admin\CashClosingController;
 use App\Http\Controllers\Admin\DeliveryController;
 use App\Http\Controllers\Admin\InventoryController;
 use App\Http\Controllers\Admin\KhataController;
@@ -10,6 +11,7 @@ use App\Http\Controllers\Admin\PayableController;
 use App\Http\Controllers\Admin\ProductController;
 use App\Http\Controllers\Admin\PurchaseOrderController;
 use App\Http\Controllers\Admin\ReorderReportController;
+use App\Http\Controllers\Admin\ShopSettingsController;
 use App\Http\Controllers\Admin\SupplierController;
 use App\Http\Controllers\Admin\UserController;
 use Illuminate\Support\Facades\Route;
@@ -46,6 +48,16 @@ Route::middleware(['auth', 'verified'])->prefix('admin')->name('admin.')->group(
     Route::resource('khata', KhataController::class)->parameters(['khata' => 'khata_account']);
     Route::post('khata/{khata_account}/entries', [KhataController::class, 'storeEntry'])->name('khata.entries.store');
     Route::delete('khata-entries/{khata_entry}', [KhataController::class, 'destroyEntry'])->name('khata.entries.destroy');
+
+    // Daily cash
+    Route::get('cash', [CashClosingController::class, 'index'])->name('cash.index');
+    Route::get('cash/count', [CashClosingController::class, 'create'])->name('cash.create');
+    Route::post('cash', [CashClosingController::class, 'store'])->name('cash.store');
+    Route::post('cash/{cash_closing}/finalize', [CashClosingController::class, 'finalize'])->name('cash.finalize');
+
+    // Shop settings
+    Route::get('shop-settings', [ShopSettingsController::class, 'edit'])->name('shop-settings.edit');
+    Route::put('shop-settings', [ShopSettingsController::class, 'update'])->name('shop-settings.update');
 
     // Reports
     Route::get('reports/reorder', ReorderReportController::class)->name('reports.reorder');

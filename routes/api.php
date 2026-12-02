@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\BookerController;
 use App\Http\Controllers\Api\V1\BrandController;
+use App\Http\Controllers\Api\V1\CashClosingController;
 use App\Http\Controllers\Api\V1\CategoryController;
 use App\Http\Controllers\Api\V1\DeliveryController;
 use App\Http\Controllers\Api\V1\InventoryController;
@@ -11,6 +12,7 @@ use App\Http\Controllers\Api\V1\PayableController;
 use App\Http\Controllers\Api\V1\ProductController;
 use App\Http\Controllers\Api\V1\PurchaseOrderController;
 use App\Http\Controllers\Api\V1\ReportController;
+use App\Http\Controllers\Api\V1\SettingsController;
 use App\Http\Controllers\Api\V1\SupplierController;
 use App\Http\Controllers\Api\V1\UnitController;
 use App\Http\Controllers\Api\V1\UserController;
@@ -57,7 +59,19 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
         Route::post('khata-accounts/{khata_account}/entries', [KhataAccountController::class, 'storeEntry'])->name('khata.entries.store');
         Route::delete('khata-entries/{khata_entry}', [KhataAccountController::class, 'destroyEntry'])->name('khata.entries.destroy');
 
+        // Daily cash
+        Route::get('cash-closings/preview', [CashClosingController::class, 'preview'])->name('cash.preview');
+        Route::get('cash-closings', [CashClosingController::class, 'index'])->name('cash.index');
+        Route::post('cash-closings', [CashClosingController::class, 'store'])->name('cash.store');
+        Route::get('cash-closings/{cash_closing}', [CashClosingController::class, 'show'])->name('cash.show');
+        Route::post('cash-closings/{cash_closing}/finalize', [CashClosingController::class, 'finalize'])->name('cash.finalize');
+
+        // Settings
+        Route::get('settings', [SettingsController::class, 'show'])->name('settings.show');
+        Route::put('settings', [SettingsController::class, 'update'])->name('settings.update');
+
         // Reports
+        Route::get('reports/sales', [CashClosingController::class, 'report'])->name('reports.sales');
         Route::get('reports/reorder', [ReportController::class, 'reorder'])->name('reports.reorder');
     });
 });
