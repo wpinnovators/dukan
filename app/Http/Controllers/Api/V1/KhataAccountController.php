@@ -39,7 +39,7 @@ class KhataAccountController extends Controller
 
     public function store(KhataAccountRequest $request): JsonResponse
     {
-        $account = KhataAccount::create($request->validated());
+        $account = KhataAccount::create($request->validated())->syncImagesFrom($request);
 
         return (new KhataAccountResource(KhataAccount::query()->withBalance()->findOrFail($account->id)))
             ->response()
@@ -58,6 +58,7 @@ class KhataAccountController extends Controller
     public function update(KhataAccountRequest $request, KhataAccount $khataAccount): KhataAccountResource
     {
         $khataAccount->update($request->validated());
+        $khataAccount->syncImagesFrom($request);
 
         return new KhataAccountResource(KhataAccount::query()->withBalance()->findOrFail($khataAccount->id));
     }

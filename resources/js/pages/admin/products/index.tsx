@@ -1,6 +1,7 @@
 import { AlertTriangle, Coins, Package, PackageX } from 'lucide-react';
 import ProductController from '@/actions/App/Http/Controllers/Admin/ProductController';
 import EmptyRow from '@/components/admin/empty-row';
+import { EntityCell } from '@/components/admin/entity-avatar';
 import FilterSelect from '@/components/admin/filter-select';
 import FilterTabs from '@/components/admin/filter-tabs';
 import IndexPage from '@/components/admin/index-page';
@@ -160,7 +161,13 @@ export default function ProductsIndex({
                                 }
                             >
                                 <TableCell>
-                                    <div className="font-medium">
+                                    <EntityCell
+                                        src={product.image_url}
+                                        name={product.name}
+                                        icon={Package}
+                                        shape="square"
+                                        secondary={details || undefined}
+                                    >
                                         {product.name}
                                         {!product.is_active && (
                                             <Badge
@@ -170,12 +177,7 @@ export default function ProductsIndex({
                                                 Inactive
                                             </Badge>
                                         )}
-                                    </div>
-                                    {details && (
-                                        <div className="text-xs text-muted-foreground">
-                                            {details}
-                                        </div>
-                                    )}
+                                    </EntityCell>
                                 </TableCell>
                                 <TableCell>{product.brand?.name}</TableCell>
                                 <TableCell className="text-muted-foreground">

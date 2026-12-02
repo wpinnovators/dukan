@@ -1,4 +1,6 @@
 import { Head, Link } from '@inertiajs/react';
+import { Package } from 'lucide-react';
+import EntityAvatar, { EntityCell } from '@/components/admin/entity-avatar';
 import StatCard from '@/components/admin/stat-card';
 import { useBreadcrumbs } from '@/hooks/use-breadcrumbs';
 import { Button } from '@/components/ui/button';
@@ -21,6 +23,7 @@ type Summary = {
         items: {
             id: number;
             name: string;
+            image_url: string | null;
             stock_units: number;
             loose_pieces: number;
             unit: string | null;
@@ -31,6 +34,7 @@ type Summary = {
         id: number;
         name: string;
         phone: string | null;
+        avatar_url: string | null;
         brands: string[];
     }[];
     khata: {
@@ -128,17 +132,16 @@ export default function Dashboard({ summary }: { summary: Summary }) {
                                 <ul className="divide-y text-sm">
                                     {summary.bookers_today.map((booker) => (
                                         <li key={booker.id} className="py-2">
-                                            <span className="font-medium">
-                                                {booker.name}
-                                            </span>
-                                            {booker.phone && (
-                                                <span className="ml-2 text-muted-foreground">
-                                                    {booker.phone}
-                                                </span>
-                                            )}
-                                            <div className="text-xs text-muted-foreground">
-                                                {booker.brands.join(', ')}
-                                            </div>
+                                            <EntityCell
+                                                src={booker.avatar_url}
+                                                name={booker.name}
+                                                secondary={[
+                                                    booker.phone,
+                                                    booker.brands.join(', '),
+                                                ]
+                                                    .filter(Boolean)
+                                                    .join(' · ')}
+                                            />
                                         </li>
                                     ))}
                                 </ul>
@@ -169,9 +172,18 @@ export default function Dashboard({ summary }: { summary: Summary }) {
                                     {summary.low_stock.items.map((item) => (
                                         <li
                                             key={item.id}
-                                            className="flex justify-between py-2"
+                                            className="flex items-center justify-between gap-3 py-2"
                                         >
-                                            <span>{item.name}</span>
+                                            <span className="flex items-center gap-2">
+                                                <EntityAvatar
+                                                    src={item.image_url}
+                                                    name={item.name}
+                                                    icon={Package}
+                                                    shape="square"
+                                                    size="sm"
+                                                />
+                                                {item.name}
+                                            </span>
                                             <span className="text-muted-foreground">
                                                 {formatStock(
                                                     item.stock_units,

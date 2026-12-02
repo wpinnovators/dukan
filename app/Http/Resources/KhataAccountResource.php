@@ -28,6 +28,9 @@ class KhataAccountResource extends JsonResource
             'last_name' => $this->last_name,
             'full_name' => $this->full_name,
             'phone' => $this->phone,
+            'avatar_url' => $this->publicImageUrl('avatar'),
+            'cnic_front_url' => $this->cnicUrl($request, 'front'),
+            'cnic_back_url' => $this->cnicUrl($request, 'back'),
             'address' => $this->address,
             'monthly_limit' => $this->monthly_limit,
             'payment_day' => $this->payment_day,
@@ -39,5 +42,21 @@ class KhataAccountResource extends JsonResource
             'last_payment_date' => $this->last_payment_date,
             'is_overdue' => $this->balance !== null && $this->isOverdue($today),
         ];
+    }
+
+    /**
+     * CNIC images are private: link to the authorized route (API or admin panel), versioned for caching.
+     */
+    private function cnicUrl(Request $request, string $side): ?string
+    {
+        if (! $this->getAttribute("cnic_{$side}_path")) {
+            return null;
+        }
+
+        $parameters = ['khata_account' => $this->id, 'side' => $side, 'v' => $this->updated_at?->timestamp];
+
+        return $request->is('api/*')
+            ? route('api.v1.khata.cnic', $parameters)
+            : route('admin.khata.cnic', $parameters);
     }
 }

@@ -1,6 +1,7 @@
 import { Form } from '@inertiajs/react';
 import ProductController from '@/actions/App/Http/Controllers/Admin/ProductController';
 import FormField from '@/components/admin/form-field';
+import ImageField from '@/components/admin/image-field';
 import FormPage, {
     FormActions,
     FormSection,
@@ -42,6 +43,15 @@ export default function ProductForm({
                 {({ processing, errors }) => (
                     <>
                         <FormSection title="Product">
+                            <div className="md:col-span-full">
+                                <ImageField
+                                    name="image"
+                                    label="Product image"
+                                    currentUrl={product?.image_url}
+                                    error={errors.image}
+                                    shape="square"
+                                />
+                            </div>
                             <FormField
                                 label="Name"
                                 htmlFor="name"

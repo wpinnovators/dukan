@@ -31,7 +31,7 @@ class SupplierController extends Controller
 
     public function store(SupplierRequest $request, SaveWithBrands $save): SupplierResource
     {
-        return new SupplierResource($save->handle(new Supplier, $request->validated()));
+        return new SupplierResource($save->handle(new Supplier, $request->validated())->syncImagesFrom($request));
     }
 
     public function show(Supplier $supplier): SupplierResource
@@ -43,7 +43,7 @@ class SupplierController extends Controller
 
     public function update(SupplierRequest $request, Supplier $supplier, SaveWithBrands $save): SupplierResource
     {
-        return new SupplierResource($save->handle($supplier, $request->validated()));
+        return new SupplierResource($save->handle($supplier, $request->validated())->syncImagesFrom($request));
     }
 
     public function destroy(Supplier $supplier): Response

@@ -48,7 +48,7 @@ class SupplierController extends Controller
 
     public function store(SupplierRequest $request, SaveWithBrands $save): RedirectResponse
     {
-        $supplier = $save->handle(new Supplier, [...$request->validated(), 'brand_ids' => $request->validated('brand_ids', [])]);
+        $supplier = $save->handle(new Supplier, [...$request->validated(), 'brand_ids' => $request->validated('brand_ids', [])])->syncImagesFrom($request);
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __(':name was added.', ['name' => $supplier->name])]);
 
@@ -67,7 +67,7 @@ class SupplierController extends Controller
 
     public function update(SupplierRequest $request, Supplier $supplier, SaveWithBrands $save): RedirectResponse
     {
-        $save->handle($supplier, [...$request->validated(), 'brand_ids' => $request->validated('brand_ids', [])]);
+        $save->handle($supplier, [...$request->validated(), 'brand_ids' => $request->validated('brand_ids', [])])->syncImagesFrom($request);
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __(':name was updated.', ['name' => $supplier->name])]);
 

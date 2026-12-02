@@ -48,7 +48,7 @@ class BookerController extends Controller
 
     public function store(BookerRequest $request, SaveWithBrands $save): RedirectResponse
     {
-        $booker = $save->handle(new Booker, [...$request->validated(), 'brand_ids' => $request->validated('brand_ids', [])]);
+        $booker = $save->handle(new Booker, [...$request->validated(), 'brand_ids' => $request->validated('brand_ids', [])])->syncImagesFrom($request);
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __(':name was added.', ['name' => $booker->name])]);
 
@@ -67,7 +67,7 @@ class BookerController extends Controller
 
     public function update(BookerRequest $request, Booker $booker, SaveWithBrands $save): RedirectResponse
     {
-        $save->handle($booker, [...$request->validated(), 'brand_ids' => $request->validated('brand_ids', [])]);
+        $save->handle($booker, [...$request->validated(), 'brand_ids' => $request->validated('brand_ids', [])])->syncImagesFrom($request);
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __(':name was updated.', ['name' => $booker->name])]);
 

@@ -55,7 +55,7 @@ class KhataController extends Controller
 
     public function store(KhataAccountRequest $request): RedirectResponse
     {
-        $account = KhataAccount::create($request->validated());
+        $account = KhataAccount::create($request->validated())->syncImagesFrom($request);
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Khata opened for :name.', ['name' => $account->full_name])]);
 
@@ -86,6 +86,7 @@ class KhataController extends Controller
     public function update(KhataAccountRequest $request, KhataAccount $khataAccount): RedirectResponse
     {
         $khataAccount->update($request->validated());
+        $khataAccount->syncImagesFrom($request);
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __(':name updated.', ['name' => $khataAccount->full_name])]);
 

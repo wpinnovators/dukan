@@ -50,7 +50,7 @@ class ProductController extends Controller
 
     public function store(ProductRequest $request): RedirectResponse
     {
-        $product = Product::create($request->validated());
+        $product = Product::create($request->validated())->syncImagesFrom($request);
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __(':name was added.', ['name' => $product->name])]);
 
@@ -70,6 +70,7 @@ class ProductController extends Controller
     public function update(ProductRequest $request, Product $product): RedirectResponse
     {
         $product->update($request->validated());
+        $product->syncImagesFrom($request);
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __(':name was updated.', ['name' => $product->name])]);
 

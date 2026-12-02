@@ -57,7 +57,7 @@ class UserController extends Controller
 
     public function store(StoreUserRequest $request, CreateUser $createUser): RedirectResponse
     {
-        $user = $createUser->handle($request->validated());
+        $user = $createUser->handle($request->validated())->syncImagesFrom($request);
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __(':name was added.', ['name' => $user->name])]);
 
@@ -76,7 +76,7 @@ class UserController extends Controller
 
     public function update(UpdateUserRequest $request, User $user, UpdateUser $updateUser): RedirectResponse
     {
-        $updateUser->handle($user, $request->validated());
+        $updateUser->handle($user, $request->validated())->syncImagesFrom($request);
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __(':name was updated.', ['name' => $user->name])]);
 

@@ -4,6 +4,9 @@ export type KhataAccount = {
     last_name: string | null;
     full_name: string;
     phone: string;
+    avatar_url: string | null;
+    cnic_front_url: string | null;
+    cnic_back_url: string | null;
     address: string | null;
     monthly_limit: string;
     payment_day: number;

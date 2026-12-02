@@ -24,6 +24,7 @@ export type StaffUser = {
     name: string;
     email: string | null;
     phone: string | null;
+    avatar_url: string | null;
     is_active: boolean;
     role: string | null;
     permissions: string[];

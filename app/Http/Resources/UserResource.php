@@ -21,6 +21,7 @@ class UserResource extends JsonResource
             'name' => $this->name,
             'email' => $this->email,
             'phone' => $this->phone,
+            'avatar_url' => $this->publicImageUrl('avatar'),
             'is_active' => $this->is_active,
             'role' => $this->getRoleNames()->first(),
             'permissions' => $this->getAllPermissions()->pluck('name')->values(),

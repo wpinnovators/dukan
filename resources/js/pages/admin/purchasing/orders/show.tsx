@@ -1,8 +1,9 @@
 import { Link, router } from '@inertiajs/react';
-import { PackageCheck, Pencil, XCircle } from 'lucide-react';
+import { PackageCheck, Pencil, XCircle, Package } from 'lucide-react';
 import DeliveryController from '@/actions/App/Http/Controllers/Admin/DeliveryController';
 import PurchaseOrderController from '@/actions/App/Http/Controllers/Admin/PurchaseOrderController';
 import DetailPage, { Panel } from '@/components/admin/detail-page';
+import EntityAvatar from '@/components/admin/entity-avatar';
 import OrderStatusBadge from '@/components/admin/order-status-badge';
 import StatCard, { StatGrid } from '@/components/admin/stat-card';
 import { Button } from '@/components/ui/button';
@@ -137,7 +138,16 @@ export default function OrderShow({
                         {order.items?.map((item) => (
                             <TableRow key={item.id}>
                                 <TableCell className="font-medium">
-                                    {item.product?.name}
+                                    <div className="flex items-center gap-2">
+                                        <EntityAvatar
+                                            src={item.product?.image_url}
+                                            name={item.product?.name ?? ''}
+                                            icon={Package}
+                                            shape="square"
+                                            size="sm"
+                                        />
+                                        {item.product?.name}
+                                    </div>
                                 </TableCell>
                                 <TableCell className="text-right tabular-nums">
                                     {item.quantity_units}{' '}

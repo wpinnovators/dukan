@@ -3,6 +3,7 @@ import { Pencil, Trash2 } from 'lucide-react';
 import KhataController from '@/actions/App/Http/Controllers/Admin/KhataController';
 import DetailPage, { Panel } from '@/components/admin/detail-page';
 import EmptyRow from '@/components/admin/empty-row';
+import EntityAvatar from '@/components/admin/entity-avatar';
 import FormField from '@/components/admin/form-field';
 import OptionSelect from '@/components/admin/option-select';
 import StatCard, { StatGrid } from '@/components/admin/stat-card';
@@ -129,6 +130,13 @@ export default function KhataShow({
     return (
         <DetailPage
             title={account.full_name}
+            media={
+                <EntityAvatar
+                    src={account.avatar_url}
+                    name={account.full_name}
+                    size="lg"
+                />
+            }
             meta={
                 <>
                     {account.is_overdue && (
@@ -191,6 +199,43 @@ export default function KhataShow({
                     value={account.last_payment_date ?? '—'}
                 />
             </StatGrid>
+
+            {(account.cnic_front_url || account.cnic_back_url) && (
+                <Panel title="CNIC">
+                    <div className="flex flex-wrap gap-4 p-4">
+                        {[
+                            { label: 'Front', url: account.cnic_front_url },
+                            { label: 'Back', url: account.cnic_back_url },
+                        ].map((side) =>
+                            side.url ? (
+                                <a
+                                    key={side.label}
+                                    href={side.url}
+                                    target="_blank"
+                                    rel="noreferrer"
+                                    className="group space-y-1"
+                                >
+                                    <img
+                                        src={side.url}
+                                        alt={`CNIC ${side.label.toLowerCase()}`}
+                                        className="h-32 w-52 rounded-md border bg-white object-contain transition group-hover:border-primary"
+                                    />
+                                    <span className="block text-xs text-muted-foreground">
+                                        {side.label} — click to open
+                                    </span>
+                                </a>
+                            ) : (
+                                <div
+                                    key={side.label}
+                                    className="flex h-32 w-52 items-center justify-center rounded-md border border-dashed text-xs text-muted-foreground"
+                                >
+                                    No {side.label.toLowerCase()} image
+                                </div>
+                            ),
+                        )}
+                    </div>
+                </Panel>
+            )}
 
             <div className="grid items-start gap-6 lg:grid-cols-[1fr_20rem]">
                 <Panel title="History">

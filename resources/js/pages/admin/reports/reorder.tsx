@@ -4,9 +4,11 @@ import {
     Coins,
     PackageSearch,
     ShoppingCart,
+    Package,
 } from 'lucide-react';
 import PurchaseOrderController from '@/actions/App/Http/Controllers/Admin/PurchaseOrderController';
 import DetailPage, { Panel } from '@/components/admin/detail-page';
+import EntityAvatar from '@/components/admin/entity-avatar';
 import StatCard, { StatGrid } from '@/components/admin/stat-card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -159,7 +161,18 @@ export default function ReorderReport({
                                 {group.items.map((item) => (
                                     <TableRow key={item.product.id}>
                                         <TableCell className="font-medium">
-                                            {item.product.name}
+                                            <div className="flex items-center gap-2">
+                                                <EntityAvatar
+                                                    src={item.product.image_url}
+                                                    name={
+                                                        item.product.name ?? ''
+                                                    }
+                                                    icon={Package}
+                                                    shape="square"
+                                                    size="sm"
+                                                />
+                                                {item.product.name}
+                                            </div>
                                         </TableCell>
                                         <TableCell>
                                             {formatStock(

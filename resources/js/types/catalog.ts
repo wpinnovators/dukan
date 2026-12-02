@@ -3,6 +3,7 @@ export type Brand = {
     name: string;
     company: string | null;
     phone: string | null;
+    logo_url: string | null;
     notes: string | null;
     is_active: boolean;
     products_count?: number;
@@ -14,6 +15,7 @@ export type Booker = {
     id: number;
     name: string;
     phone: string | null;
+    avatar_url: string | null;
     company: string | null;
     visit_days: number[];
     visit_day_names: string[];
@@ -26,6 +28,7 @@ export type Supplier = {
     id: number;
     name: string;
     phone: string | null;
+    avatar_url: string | null;
     company: string | null;
     notes: string | null;
     is_active: boolean;
@@ -44,6 +47,7 @@ export type Product = {
     name_ur: string | null;
     barcode: string | null;
     unit_barcode: string | null;
+    image_url: string | null;
     brand_id: number;
     category_id: number | null;
     unit_id: number;

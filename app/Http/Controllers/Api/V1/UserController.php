@@ -37,7 +37,7 @@ class UserController extends Controller
 
     public function store(StoreUserRequest $request, CreateUser $createUser): UserResource
     {
-        return new UserResource($createUser->handle($request->validated()));
+        return new UserResource($createUser->handle($request->validated())->syncImagesFrom($request));
     }
 
     public function show(User $user): UserResource
@@ -49,7 +49,7 @@ class UserController extends Controller
 
     public function update(UpdateUserRequest $request, User $user, UpdateUser $updateUser): UserResource
     {
-        return new UserResource($updateUser->handle($user, $request->validated()));
+        return new UserResource($updateUser->handle($user, $request->validated())->syncImagesFrom($request));
     }
 
     public function destroy(User $user): Response

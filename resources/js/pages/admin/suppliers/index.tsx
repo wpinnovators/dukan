@@ -1,6 +1,7 @@
 import { CircleCheck, PackageCheck, Tags, Truck } from 'lucide-react';
 import SupplierController from '@/actions/App/Http/Controllers/Admin/SupplierController';
 import EmptyRow from '@/components/admin/empty-row';
+import { EntityCell } from '@/components/admin/entity-avatar';
 import IndexPage from '@/components/admin/index-page';
 import RowActions from '@/components/admin/row-actions';
 import StatCard, { StatGrid } from '@/components/admin/stat-card';
@@ -90,14 +91,11 @@ export default function SuppliersIndex({
                     {suppliers.data.map((supplier) => (
                         <TableRow key={supplier.id}>
                             <TableCell>
-                                <div className="font-medium">
-                                    {supplier.name}
-                                </div>
-                                {supplier.company && (
-                                    <div className="text-xs text-muted-foreground">
-                                        {supplier.company}
-                                    </div>
-                                )}
+                                <EntityCell
+                                    src={supplier.avatar_url}
+                                    name={supplier.name}
+                                    secondary={supplier.company ?? undefined}
+                                />
                             </TableCell>
                             <TableCell>{supplier.phone ?? '—'}</TableCell>
                             <TableCell className="whitespace-normal">

@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Catalog;
 
+use App\Http\Requests\Concerns\ValidatesImages;
 use App\Models\Brand;
 use App\Models\Supplier;
 use Illuminate\Contracts\Validation\ValidationRule;
@@ -9,6 +10,8 @@ use Illuminate\Validation\Rule;
 
 class SupplierRequest extends CatalogRequest
 {
+    use ValidatesImages;
+
     protected function modelClass(): string
     {
         return Supplier::class;
@@ -32,6 +35,7 @@ class SupplierRequest extends CatalogRequest
             'brand_ids.*' => ['integer', Rule::exists(Brand::class, 'id')],
             'notes' => ['nullable', 'string', 'max:2000'],
             'is_active' => ['sometimes', 'boolean'],
+            ...$this->imageRules(['avatar']),
         ];
     }
 }

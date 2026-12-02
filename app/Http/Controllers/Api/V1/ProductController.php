@@ -30,7 +30,7 @@ class ProductController extends Controller
 
     public function store(ProductRequest $request): ProductResource
     {
-        return new ProductResource(Product::create($request->validated())->load('brand', 'category', 'unit'));
+        return new ProductResource(Product::create($request->validated())->syncImagesFrom($request)->load('brand', 'category', 'unit'));
     }
 
     public function show(Product $product): ProductResource
@@ -43,6 +43,7 @@ class ProductController extends Controller
     public function update(ProductRequest $request, Product $product): ProductResource
     {
         $product->update($request->validated());
+        $product->syncImagesFrom($request);
 
         return new ProductResource($product->load('brand', 'category', 'unit'));
     }

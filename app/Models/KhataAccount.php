@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\KhataEntryType;
+use App\Models\Concerns\HasImages;
 use App\Models\Concerns\Searchable;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
@@ -34,7 +35,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class KhataAccount extends Model
 {
     /** @use HasFactory<KhataAccountFactory> */
-    use HasFactory, Searchable;
+    use HasFactory, HasImages, Searchable;
 
     /**
      * @var array<string, mixed>
@@ -47,6 +48,18 @@ class KhataAccount extends Model
     protected function searchableColumns(): array
     {
         return ['first_name', 'last_name', 'phone'];
+    }
+
+    /**
+     * @return array<string, array{column: string, disk: string}>
+     */
+    public function imageFields(): array
+    {
+        return [
+            'avatar' => ['column' => 'avatar_path', 'disk' => 'public'],
+            'cnic_front' => ['column' => 'cnic_front_path', 'disk' => 'local'],
+            'cnic_back' => ['column' => 'cnic_back_path', 'disk' => 'local'],
+        ];
     }
 
     protected function casts(): array

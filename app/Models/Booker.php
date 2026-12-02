@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasImages;
 use App\Models\Concerns\Searchable;
 use Carbon\CarbonInterface;
 use Database\Factories\BookerFactory;
@@ -26,7 +27,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 class Booker extends Model
 {
     /** @use HasFactory<BookerFactory> */
-    use HasFactory, Searchable;
+    use HasFactory, HasImages, Searchable;
 
     /**
      * Defaults matching the database, so new models serialize correctly before a refresh.
@@ -38,6 +39,16 @@ class Booker extends Model
     protected function searchableColumns(): array
     {
         return ['name', 'company', 'phone'];
+    }
+
+    /**
+     * @return array<string, array{column: string, disk: string}>
+     */
+    public function imageFields(): array
+    {
+        return [
+            'avatar' => ['column' => 'avatar_path', 'disk' => 'public'],
+        ];
     }
 
     protected function casts(): array

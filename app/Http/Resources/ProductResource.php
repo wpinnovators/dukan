@@ -25,6 +25,7 @@ class ProductResource extends JsonResource
             'name_ur' => $this->name_ur,
             'barcode' => $this->barcode,
             'unit_barcode' => $this->unit_barcode,
+            'image_url' => $this->publicImageUrl('image'),
             'brand_id' => $this->brand_id,
             'category_id' => $this->category_id,
             'unit_id' => $this->unit_id,

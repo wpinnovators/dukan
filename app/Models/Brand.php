@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasImages;
 use App\Models\Concerns\Searchable;
 use Database\Factories\BrandFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -26,7 +27,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class Brand extends Model
 {
     /** @use HasFactory<BrandFactory> */
-    use HasFactory, Searchable;
+    use HasFactory, HasImages, Searchable;
 
     /**
      * Defaults matching the database, so new models serialize correctly before a refresh.
@@ -38,6 +39,16 @@ class Brand extends Model
     protected function searchableColumns(): array
     {
         return ['name', 'company', 'phone'];
+    }
+
+    /**
+     * @return array<string, array{column: string, disk: string}>
+     */
+    public function imageFields(): array
+    {
+        return [
+            'logo' => ['column' => 'logo_path', 'disk' => 'public'],
+        ];
     }
 
     protected function casts(): array

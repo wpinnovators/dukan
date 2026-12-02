@@ -1,6 +1,7 @@
 import { Form } from '@inertiajs/react';
 import UserController from '@/actions/App/Http/Controllers/Admin/UserController';
 import FormField from '@/components/admin/form-field';
+import ImageField from '@/components/admin/image-field';
 import FormPage, {
     FormActions,
     FormSection,
@@ -41,6 +42,15 @@ export default function UserForm({
                 {({ processing, errors }) => (
                     <>
                         <FormSection title="Profile">
+                            <div className="md:col-span-full">
+                                <ImageField
+                                    name="avatar"
+                                    label="Photo"
+                                    currentUrl={user?.avatar_url}
+                                    error={errors.avatar}
+                                    shape="circle"
+                                />
+                            </div>
                             <FormField
                                 label="Full name"
                                 htmlFor="name"

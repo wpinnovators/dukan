@@ -44,7 +44,7 @@ class BrandController extends Controller
 
     public function store(BrandRequest $request): RedirectResponse
     {
-        $brand = Brand::create($request->validated());
+        $brand = Brand::create($request->validated())->syncImagesFrom($request);
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __(':name was added.', ['name' => $brand->name])]);
 
@@ -61,6 +61,7 @@ class BrandController extends Controller
     public function update(BrandRequest $request, Brand $brand): RedirectResponse
     {
         $brand->update($request->validated());
+        $brand->syncImagesFrom($request);
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __(':name was updated.', ['name' => $brand->name])]);
 

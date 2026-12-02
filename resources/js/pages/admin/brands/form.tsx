@@ -1,6 +1,7 @@
 import { Form } from '@inertiajs/react';
 import BrandController from '@/actions/App/Http/Controllers/Admin/BrandController';
 import FormField from '@/components/admin/form-field';
+import ImageField from '@/components/admin/image-field';
 import FormPage, {
     FormActions,
     FormSection,
@@ -33,6 +34,15 @@ export default function BrandForm({ brand }: { brand: Brand | null }) {
                 {({ processing, errors }) => (
                     <>
                         <FormSection title="Brand details">
+                            <div className="md:col-span-full">
+                                <ImageField
+                                    name="logo"
+                                    label="Logo"
+                                    currentUrl={brand?.logo_url}
+                                    error={errors.logo}
+                                    shape="square"
+                                />
+                            </div>
                             <FormField
                                 label="Brand name"
                                 htmlFor="name"

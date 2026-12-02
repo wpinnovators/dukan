@@ -18,6 +18,7 @@ use App\Http\Controllers\Api\V1\SettingsController;
 use App\Http\Controllers\Api\V1\SupplierController;
 use App\Http\Controllers\Api\V1\UnitController;
 use App\Http\Controllers\Api\V1\UserController;
+use App\Http\Controllers\KhataCnicController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->name('api.v1.')->group(function () {
@@ -60,6 +61,7 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
         Route::apiResource('khata-accounts', KhataAccountController::class);
         Route::get('khata-accounts/{khata_account}/entries', [KhataAccountController::class, 'entries'])->name('khata.entries.index');
         Route::post('khata-accounts/{khata_account}/entries', [KhataAccountController::class, 'storeEntry'])->name('khata.entries.store');
+        Route::get('khata-accounts/{khata_account}/cnic/{side}', KhataCnicController::class)->whereIn('side', ['front', 'back'])->name('khata.cnic');
         Route::delete('khata-entries/{khata_entry}', [KhataAccountController::class, 'destroyEntry'])->name('khata.entries.destroy');
 
         // Daily cash

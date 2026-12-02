@@ -1,6 +1,7 @@
 import { Form, Head, usePage } from '@inertiajs/react';
 import { Link } from '@inertiajs/react';
 import ProfileController from '@/actions/App/Http/Controllers/Settings/ProfileController';
+import ImageField from '@/components/admin/image-field';
 import DeleteUser from '@/components/delete-user';
 import Heading from '@/components/heading';
 import InputError from '@/components/input-error';
@@ -46,6 +47,13 @@ export default function Profile({
                 >
                     {({ processing, errors }) => (
                         <>
+                            <ImageField
+                                name="avatar"
+                                label="Profile photo"
+                                currentUrl={auth.user.avatar}
+                                error={errors.avatar}
+                            />
+
                             <div className="grid gap-2">
                                 <Label htmlFor="name">Name</Label>
 

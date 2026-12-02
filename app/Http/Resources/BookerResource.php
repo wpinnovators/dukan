@@ -26,6 +26,7 @@ class BookerResource extends JsonResource
             'id' => $this->id,
             'name' => $this->name,
             'phone' => $this->phone,
+            'avatar_url' => $this->publicImageUrl('avatar'),
             'company' => $this->company,
             'visit_days' => $days,
             'visit_day_names' => $days->map(fn (int $day) => Carbon::create()->startOfWeek(Carbon::SUNDAY)->addDays($day)->englishDayOfWeek),

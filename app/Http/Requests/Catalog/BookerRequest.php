@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Catalog;
 
+use App\Http\Requests\Concerns\ValidatesImages;
 use App\Models\Booker;
 use App\Models\Brand;
 use Illuminate\Contracts\Validation\ValidationRule;
@@ -9,6 +10,8 @@ use Illuminate\Validation\Rule;
 
 class BookerRequest extends CatalogRequest
 {
+    use ValidatesImages;
+
     protected function modelClass(): string
     {
         return Booker::class;
@@ -34,6 +37,7 @@ class BookerRequest extends CatalogRequest
             'brand_ids.*' => ['integer', Rule::exists(Brand::class, 'id')],
             'notes' => ['nullable', 'string', 'max:2000'],
             'is_active' => ['sometimes', 'boolean'],
+            ...$this->imageRules(['avatar']),
         ];
     }
 

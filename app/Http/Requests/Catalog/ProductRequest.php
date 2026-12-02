@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Catalog;
 
+use App\Http\Requests\Concerns\ValidatesImages;
 use App\Models\Brand;
 use App\Models\Category;
 use App\Models\Product;
@@ -11,6 +12,8 @@ use Illuminate\Validation\Rule;
 
 class ProductRequest extends CatalogRequest
 {
+    use ValidatesImages;
+
     protected function modelClass(): string
     {
         return Product::class;
@@ -51,6 +54,7 @@ class ProductRequest extends CatalogRequest
             'sale_price' => ['required', 'numeric', 'min:0', 'max:9999999'],
             'reorder_level_units' => ['sometimes', 'integer', 'min:0', 'max:100000'],
             'is_active' => ['sometimes', 'boolean'],
+            ...$this->imageRules(['image']),
         ];
     }
 }

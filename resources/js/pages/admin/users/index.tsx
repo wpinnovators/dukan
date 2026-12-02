@@ -2,6 +2,7 @@ import { usePage } from '@inertiajs/react';
 import { ShieldCheck, UserCheck, UserX, Users } from 'lucide-react';
 import UserController from '@/actions/App/Http/Controllers/Admin/UserController';
 import EmptyRow from '@/components/admin/empty-row';
+import { EntityCell } from '@/components/admin/entity-avatar';
 import IndexPage from '@/components/admin/index-page';
 import RowActions from '@/components/admin/row-actions';
 import StatCard, { StatGrid } from '@/components/admin/stat-card';
@@ -90,13 +91,16 @@ export default function UsersIndex({
                     )}
                     {users.data.map((user) => (
                         <TableRow key={user.id}>
-                            <TableCell className="font-medium">
-                                {user.name}
-                                {user.id === auth.user.id && (
-                                    <span className="ml-2 text-xs text-muted-foreground">
-                                        (you)
-                                    </span>
-                                )}
+                            <TableCell>
+                                <EntityCell
+                                    src={user.avatar_url}
+                                    name={user.name}
+                                    secondary={
+                                        user.id === auth.user.id
+                                            ? 'You'
+                                            : undefined
+                                    }
+                                />
                             </TableCell>
                             <TableCell>{user.email ?? '—'}</TableCell>
                             <TableCell>{user.phone ?? '—'}</TableCell>

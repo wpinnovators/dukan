@@ -52,6 +52,7 @@ class DashboardSummary
                 'items' => (clone $lowStock)->limit(8)->get()->map(fn (Product $product) => [
                     'id' => $product->id,
                     'name' => $product->name,
+                    'image_url' => $product->publicImageUrl('image'),
                     'stock_units' => $product->stock_units,
                     'loose_pieces' => $product->loose_pieces,
                     'unit' => $product->unit?->name,
@@ -68,6 +69,7 @@ class DashboardSummary
                     'id' => $booker->id,
                     'name' => $booker->name,
                     'phone' => $booker->phone,
+                    'avatar_url' => $booker->publicImageUrl('avatar'),
                     'brands' => $booker->brands->pluck('name')->all(),
                 ])->all(),
             'khata' => $dueLists === null ? null : [

@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Khata;
 
+use App\Http\Requests\Concerns\ValidatesImages;
 use App\Models\KhataAccount;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
@@ -9,6 +10,8 @@ use Illuminate\Validation\Rule;
 
 class KhataAccountRequest extends FormRequest
 {
+    use ValidatesImages;
+
     public function authorize(): bool
     {
         $account = $this->route('khata_account');
@@ -34,6 +37,7 @@ class KhataAccountRequest extends FormRequest
             'payment_day' => ['required', 'integer', 'between:1,31'],
             'notes' => ['nullable', 'string', 'max:2000'],
             'is_active' => ['sometimes', 'boolean'],
+            ...$this->imageRules(['avatar', 'cnic_front', 'cnic_back']),
         ];
     }
 

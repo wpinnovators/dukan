@@ -1,6 +1,7 @@
 import { CircleCheck, Package, Tags, UserX } from 'lucide-react';
 import BrandController from '@/actions/App/Http/Controllers/Admin/BrandController';
 import EmptyRow from '@/components/admin/empty-row';
+import { EntityCell } from '@/components/admin/entity-avatar';
 import IndexPage from '@/components/admin/index-page';
 import RowActions from '@/components/admin/row-actions';
 import StatCard, { StatGrid } from '@/components/admin/stat-card';
@@ -87,13 +88,18 @@ export default function BrandsIndex({
                     {brands.data.map((brand) => (
                         <TableRow key={brand.id}>
                             <TableCell>
-                                <div className="font-medium">{brand.name}</div>
-                                {brand.company &&
-                                    brand.company !== brand.name && (
-                                        <div className="text-xs text-muted-foreground">
-                                            {brand.company}
-                                        </div>
-                                    )}
+                                <EntityCell
+                                    src={brand.logo_url}
+                                    name={brand.name}
+                                    icon={Tags}
+                                    shape="square"
+                                    secondary={
+                                        brand.company &&
+                                        brand.company !== brand.name
+                                            ? brand.company
+                                            : undefined
+                                    }
+                                />
                             </TableCell>
                             <TableCell className="whitespace-normal">
                                 {brand.bookers

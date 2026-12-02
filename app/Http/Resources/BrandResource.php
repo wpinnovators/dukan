@@ -24,6 +24,7 @@ class BrandResource extends JsonResource
             'name' => $this->name,
             'company' => $this->company,
             'phone' => $this->phone,
+            'logo_url' => $this->publicImageUrl('logo'),
             'notes' => $this->notes,
             'is_active' => $this->is_active,
             'products_count' => $this->whenCounted('products'),

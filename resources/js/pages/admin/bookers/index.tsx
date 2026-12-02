@@ -1,6 +1,7 @@
 import { CalendarCheck, CircleCheck, ClipboardList, Tags } from 'lucide-react';
 import BookerController from '@/actions/App/Http/Controllers/Admin/BookerController';
 import EmptyRow from '@/components/admin/empty-row';
+import { EntityCell } from '@/components/admin/entity-avatar';
 import IndexPage from '@/components/admin/index-page';
 import RowActions from '@/components/admin/row-actions';
 import StatCard, { StatGrid } from '@/components/admin/stat-card';
@@ -94,12 +95,11 @@ export default function BookersIndex({
                     {bookers.data.map((booker) => (
                         <TableRow key={booker.id}>
                             <TableCell>
-                                <div className="font-medium">{booker.name}</div>
-                                {booker.company && (
-                                    <div className="text-xs text-muted-foreground">
-                                        {booker.company}
-                                    </div>
-                                )}
+                                <EntityCell
+                                    src={booker.avatar_url}
+                                    name={booker.name}
+                                    secondary={booker.company ?? undefined}
+                                />
                             </TableCell>
                             <TableCell>{booker.phone ?? '—'}</TableCell>
                             <TableCell>

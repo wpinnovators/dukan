@@ -30,7 +30,7 @@ class BrandController extends Controller
 
     public function store(BrandRequest $request): BrandResource
     {
-        return new BrandResource(Brand::create($request->validated()));
+        return new BrandResource(Brand::create($request->validated())->syncImagesFrom($request));
     }
 
     public function show(Brand $brand): BrandResource
@@ -43,6 +43,7 @@ class BrandController extends Controller
     public function update(BrandRequest $request, Brand $brand): BrandResource
     {
         $brand->update($request->validated());
+        $brand->syncImagesFrom($request);
 
         return new BrandResource($brand);
     }

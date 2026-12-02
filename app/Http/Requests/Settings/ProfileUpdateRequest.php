@@ -3,13 +3,14 @@
 namespace App\Http\Requests\Settings;
 
 use App\Concerns\ProfileValidationRules;
+use App\Http\Requests\Concerns\ValidatesImages;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Str;
 
 class ProfileUpdateRequest extends FormRequest
 {
-    use ProfileValidationRules;
+    use ProfileValidationRules, ValidatesImages;
 
     /**
      * Prepare the data for validation.
@@ -28,6 +29,6 @@ class ProfileUpdateRequest extends FormRequest
      */
     public function rules(): array
     {
-        return $this->profileRules($this->user()->id);
+        return [...$this->profileRules($this->user()->id), ...$this->imageRules(['avatar'])];
     }
 }

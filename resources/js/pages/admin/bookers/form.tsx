@@ -2,6 +2,7 @@ import { Form } from '@inertiajs/react';
 import BookerController from '@/actions/App/Http/Controllers/Admin/BookerController';
 import CheckboxGroup from '@/components/admin/checkbox-group';
 import FormField from '@/components/admin/form-field';
+import ImageField from '@/components/admin/image-field';
 import FormPage, {
     FormActions,
     FormSection,
@@ -41,6 +42,15 @@ export default function BookerForm({
                 {({ processing, errors }) => (
                     <>
                         <FormSection title="Contact">
+                            <div className="md:col-span-full">
+                                <ImageField
+                                    name="avatar"
+                                    label="Photo"
+                                    currentUrl={record?.avatar_url}
+                                    error={errors.avatar}
+                                    shape="circle"
+                                />
+                            </div>
                             <FormField
                                 label="Name"
                                 htmlFor="name"

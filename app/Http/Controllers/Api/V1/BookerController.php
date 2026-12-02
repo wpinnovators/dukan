@@ -32,7 +32,7 @@ class BookerController extends Controller
 
     public function store(BookerRequest $request, SaveWithBrands $save): BookerResource
     {
-        return new BookerResource($save->handle(new Booker, $request->validated()));
+        return new BookerResource($save->handle(new Booker, $request->validated())->syncImagesFrom($request));
     }
 
     public function show(Booker $booker): BookerResource
@@ -44,7 +44,7 @@ class BookerController extends Controller
 
     public function update(BookerRequest $request, Booker $booker, SaveWithBrands $save): BookerResource
     {
-        return new BookerResource($save->handle($booker, $request->validated()));
+        return new BookerResource($save->handle($booker, $request->validated())->syncImagesFrom($request));
     }
 
     public function destroy(Booker $booker): Response

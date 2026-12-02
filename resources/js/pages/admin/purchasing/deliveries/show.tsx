@@ -1,8 +1,9 @@
 import { Link } from '@inertiajs/react';
-import { ClipboardList } from 'lucide-react';
+import { ClipboardList, Package } from 'lucide-react';
 import DeliveryController from '@/actions/App/Http/Controllers/Admin/DeliveryController';
 import PurchaseOrderController from '@/actions/App/Http/Controllers/Admin/PurchaseOrderController';
 import DetailPage, { Panel } from '@/components/admin/detail-page';
+import EntityAvatar from '@/components/admin/entity-avatar';
 import { Button } from '@/components/ui/button';
 import {
     Table,
@@ -71,7 +72,16 @@ export default function DeliveryShow({ delivery }: { delivery: Delivery }) {
                         {delivery.items?.map((item) => (
                             <TableRow key={item.id}>
                                 <TableCell className="font-medium">
-                                    {item.product?.name}
+                                    <div className="flex items-center gap-2">
+                                        <EntityAvatar
+                                            src={item.product?.image_url}
+                                            name={item.product?.name ?? ''}
+                                            icon={Package}
+                                            shape="square"
+                                            size="sm"
+                                        />
+                                        {item.product?.name}
+                                    </div>
                                 </TableCell>
                                 <TableCell className="text-right tabular-nums">
                                     {item.quantity_units}{' '}

@@ -3,6 +3,7 @@ import { AlarmClock, AlertOctagon, BookUser, Wallet } from 'lucide-react';
 import KhataController from '@/actions/App/Http/Controllers/Admin/KhataController';
 import { Panel } from '@/components/admin/detail-page';
 import EmptyRow from '@/components/admin/empty-row';
+import EntityAvatar from '@/components/admin/entity-avatar';
 import IndexPage from '@/components/admin/index-page';
 import StatCard, { StatGrid } from '@/components/admin/stat-card';
 import { Badge } from '@/components/ui/badge';
@@ -65,8 +66,13 @@ function DueList({
                         >
                             <Link
                                 href={KhataController.show(account.id)}
-                                className="min-w-0 truncate font-medium underline-offset-4 hover:underline"
+                                className="flex min-w-0 items-center gap-2 truncate font-medium underline-offset-4 hover:underline"
                             >
+                                <EntityAvatar
+                                    src={account.avatar_url}
+                                    name={account.full_name}
+                                    size="sm"
+                                />
                                 {account.full_name}
                                 <span className="ml-2 font-normal text-muted-foreground">
                                     {account.phone}
@@ -182,8 +188,13 @@ export default function KhataIndex({
                             <TableCell>
                                 <Link
                                     href={KhataController.show(account.id)}
-                                    className="font-medium text-primary underline-offset-4 hover:underline"
+                                    className="flex items-center gap-3 font-medium text-primary underline-offset-4 hover:underline"
                                 >
+                                    <EntityAvatar
+                                        src={account.avatar_url}
+                                        name={account.full_name}
+                                        size="md"
+                                    />
                                     {account.full_name}
                                 </Link>
                             </TableCell>

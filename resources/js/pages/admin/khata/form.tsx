@@ -1,6 +1,8 @@
 import { Form } from '@inertiajs/react';
+import { IdCard } from 'lucide-react';
 import KhataController from '@/actions/App/Http/Controllers/Admin/KhataController';
 import FormField from '@/components/admin/form-field';
+import ImageField from '@/components/admin/image-field';
 import FormPage, {
     FormActions,
     FormSection,
@@ -44,6 +46,15 @@ export default function KhataForm({
                 {({ processing, errors }) => (
                     <>
                         <FormSection title="Customer">
+                            <div className="md:col-span-full">
+                                <ImageField
+                                    name="avatar"
+                                    label="Photo"
+                                    currentUrl={account?.avatar_url}
+                                    error={errors.avatar}
+                                    shape="circle"
+                                />
+                            </div>
                             <FormField
                                 label="First name"
                                 htmlFor="first_name"
@@ -92,6 +103,27 @@ export default function KhataForm({
                                     defaultValue={account?.address ?? ''}
                                 />
                             </FormField>
+                        </FormSection>
+                        <FormSection
+                            title="CNIC"
+                            description="Photos of the customer's national ID card. Kept private — only staff with khata access can view them."
+                        >
+                            <ImageField
+                                name="cnic_front"
+                                label="Front side"
+                                currentUrl={account?.cnic_front_url}
+                                error={errors.cnic_front}
+                                aspect="card"
+                                icon={IdCard}
+                            />
+                            <ImageField
+                                name="cnic_back"
+                                label="Back side"
+                                currentUrl={account?.cnic_back_url}
+                                error={errors.cnic_back}
+                                aspect="card"
+                                icon={IdCard}
+                            />
                         </FormSection>
                         <FormSection title="Credit terms" columns={3}>
                             <FormField

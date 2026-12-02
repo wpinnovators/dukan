@@ -37,6 +37,7 @@ class ProfileController extends Controller
         }
 
         $request->user()->save();
+        $request->user()->syncImagesFrom($request);
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Profile updated.')]);
 

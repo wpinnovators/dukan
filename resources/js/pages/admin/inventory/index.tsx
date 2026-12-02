@@ -10,6 +10,7 @@ import {
 import { useState } from 'react';
 import InventoryController from '@/actions/App/Http/Controllers/Admin/InventoryController';
 import EmptyRow from '@/components/admin/empty-row';
+import { EntityCell } from '@/components/admin/entity-avatar';
 import FilterSelect from '@/components/admin/filter-select';
 import FilterTabs from '@/components/admin/filter-tabs';
 import FormField from '@/components/admin/form-field';
@@ -272,13 +273,13 @@ export default function InventoryIndex({
                     {products.data.map((product) => (
                         <TableRow key={product.id}>
                             <TableCell>
-                                <div className="font-medium">
-                                    {product.name}
-                                </div>
-                                <div className="text-xs text-muted-foreground">
-                                    {product.pieces_per_unit} pcs per{' '}
-                                    {product.unit?.name}
-                                </div>
+                                <EntityCell
+                                    src={product.image_url}
+                                    name={product.name}
+                                    icon={Package}
+                                    shape="square"
+                                    secondary={`${product.pieces_per_unit} pcs per ${product.unit?.name ?? 'unit'}`}
+                                />
                             </TableCell>
                             <TableCell>{product.brand?.name}</TableCell>
                             <TableCell>

@@ -15,6 +15,7 @@ use App\Http\Controllers\Admin\ReorderReportController;
 use App\Http\Controllers\Admin\ShopSettingsController;
 use App\Http\Controllers\Admin\SupplierController;
 use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\KhataCnicController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['auth', 'verified'])->prefix('admin')->name('admin.')->group(function () {
@@ -50,6 +51,7 @@ Route::middleware(['auth', 'verified'])->prefix('admin')->name('admin.')->group(
     // Khata
     Route::resource('khata', KhataController::class)->parameters(['khata' => 'khata_account']);
     Route::post('khata/{khata_account}/entries', [KhataController::class, 'storeEntry'])->name('khata.entries.store');
+    Route::get('khata/{khata_account}/cnic/{side}', KhataCnicController::class)->whereIn('side', ['front', 'back'])->name('khata.cnic');
     Route::delete('khata-entries/{khata_entry}', [KhataController::class, 'destroyEntry'])->name('khata.entries.destroy');
 
     // Daily cash

@@ -23,6 +23,7 @@ class SupplierResource extends JsonResource
             'id' => $this->id,
             'name' => $this->name,
             'phone' => $this->phone,
+            'avatar_url' => $this->publicImageUrl('avatar'),
             'company' => $this->company,
             'notes' => $this->notes,
             'is_active' => $this->is_active,

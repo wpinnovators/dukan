@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Users;
 
 use App\Enums\Role;
+use App\Http\Requests\Concerns\ValidatesImages;
 use App\Models\User;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
@@ -11,6 +12,8 @@ use Illuminate\Validation\Rules\Password;
 
 class StoreUserRequest extends FormRequest
 {
+    use ValidatesImages;
+
     public function authorize(): bool
     {
         return $this->user()->can('create', User::class);
@@ -28,6 +31,7 @@ class StoreUserRequest extends FormRequest
             'password' => ['required', 'string', Password::defaults()],
             'role' => ['required', Rule::enum(Role::class)],
             'is_active' => ['sometimes', 'boolean'],
+            ...$this->imageRules(['avatar']),
         ];
     }
 }
