@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\V1\BookerController;
 use App\Http\Controllers\Api\V1\BrandController;
 use App\Http\Controllers\Api\V1\CashClosingController;
 use App\Http\Controllers\Api\V1\CategoryController;
+use App\Http\Controllers\Api\V1\DashboardController;
 use App\Http\Controllers\Api\V1\DeliveryController;
 use App\Http\Controllers\Api\V1\HomeExpenseController;
 use App\Http\Controllers\Api\V1\InventoryController;
@@ -27,6 +28,7 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
     Route::middleware(['auth:sanctum', 'active'])->group(function () {
         Route::get('auth/me', [AuthController::class, 'me'])->name('auth.me');
         Route::post('auth/logout', [AuthController::class, 'logout'])->name('auth.logout');
+        Route::get('dashboard', DashboardController::class)->name('dashboard');
 
         Route::apiResource('users', UserController::class);
 

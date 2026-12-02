@@ -1,26 +1,202 @@
-import { Head } from '@inertiajs/react';
-import { PlaceholderPattern } from '@/components/ui/placeholder-pattern';
+import { Head, Link } from '@inertiajs/react';
+import StatCard from '@/components/admin/stat-card';
+import Heading from '@/components/heading';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { useCan } from '@/hooks/use-can';
+import { formatPkr, formatStock } from '@/lib/format';
 import { dashboard } from '@/routes';
+import { create as cashCreate } from '@/routes/admin/cash';
+import { index as inventoryIndex } from '@/routes/admin/inventory';
+import { index as khataIndex } from '@/routes/admin/khata';
+import { reorder } from '@/routes/admin/reports';
 
-export default function Dashboard() {
+type Summary = {
+    date: string;
+    weekday: string;
+    boxes_opened_today: number;
+    cash_counted_today: boolean;
+    low_stock: {
+        count: number;
+        items: {
+            id: number;
+            name: string;
+            stock_units: number;
+            loose_pieces: number;
+            unit: string | null;
+            reorder_level_units: number;
+        }[];
+    };
+    bookers_today: {
+        id: number;
+        name: string;
+        phone: string | null;
+        brands: string[];
+    }[];
+    khata: {
+        total_outstanding: number;
+        accounts: number;
+        due_soon_count: number;
+        overdue_count: number;
+    } | null;
+    sales: { today: number | null; month_to_date: number } | null;
+    home_allowance: {
+        allowance: number;
+        total: number;
+        remaining: number;
+        is_over_allowance: boolean;
+    } | null;
+};
+
+export default function Dashboard({ summary }: { summary: Summary }) {
+    const can = useCan();
+
     return (
         <>
             <Head title="Dashboard" />
-            <div className="flex h-full flex-1 flex-col gap-4 overflow-x-auto rounded-xl p-4">
-                <div className="grid auto-rows-min gap-4 md:grid-cols-3">
-                    <div className="relative aspect-video overflow-hidden rounded-xl border border-sidebar-border/70 dark:border-sidebar-border">
-                        <PlaceholderPattern className="absolute inset-0 size-full stroke-neutral-900/20 dark:stroke-neutral-100/20" />
-                    </div>
-                    <div className="relative aspect-video overflow-hidden rounded-xl border border-sidebar-border/70 dark:border-sidebar-border">
-                        <PlaceholderPattern className="absolute inset-0 size-full stroke-neutral-900/20 dark:stroke-neutral-100/20" />
-                    </div>
-                    <div className="relative aspect-video overflow-hidden rounded-xl border border-sidebar-border/70 dark:border-sidebar-border">
-                        <PlaceholderPattern className="absolute inset-0 size-full stroke-neutral-900/20 dark:stroke-neutral-100/20" />
-                    </div>
+            <div className="flex h-full flex-1 flex-col gap-4 p-4">
+                <div className="flex flex-wrap items-start justify-between gap-4">
+                    <Heading
+                        title={`${summary.weekday}, ${summary.date}`}
+                        description="Today at the shop"
+                    />
+                    {!summary.cash_counted_today && can('cash.submit') && (
+                        <Button asChild>
+                            <Link href={cashCreate()}>Count today's cash</Link>
+                        </Button>
+                    )}
                 </div>
-                <div className="relative min-h-[100vh] flex-1 overflow-hidden rounded-xl border border-sidebar-border/70 md:min-h-min dark:border-sidebar-border">
-                    <PlaceholderPattern className="absolute inset-0 size-full stroke-neutral-900/20 dark:stroke-neutral-100/20" />
+
+                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                    {summary.sales && (
+                        <StatCard
+                            label="Sales this month"
+                            value={formatPkr(summary.sales.month_to_date)}
+                            hint={
+                                summary.sales.today !== null
+                                    ? `Today ${formatPkr(summary.sales.today)}`
+                                    : 'Today not counted yet'
+                            }
+                        />
+                    )}
+                    <StatCard
+                        label="Boxes opened today"
+                        value={String(summary.boxes_opened_today)}
+                    />
+                    <StatCard
+                        label="Low stock"
+                        value={String(summary.low_stock.count)}
+                        hint="Products at or below reorder level"
+                    />
+                    {summary.khata && (
+                        <StatCard
+                            label="Khata outstanding"
+                            value={formatPkr(summary.khata.total_outstanding)}
+                            hint={`${summary.khata.overdue_count} overdue · ${summary.khata.due_soon_count} due this week`}
+                        />
+                    )}
+                    {summary.home_allowance && (
+                        <StatCard
+                            label="Home allowance left"
+                            value={formatPkr(summary.home_allowance.remaining)}
+                            hint={`${formatPkr(summary.home_allowance.total)} of ${formatPkr(summary.home_allowance.allowance)} used`}
+                        />
+                    )}
                 </div>
+
+                <div className="grid gap-4 lg:grid-cols-2">
+                    <Card>
+                        <CardHeader className="flex flex-row items-center justify-between">
+                            <CardTitle>Bookers visiting today</CardTitle>
+                            {summary.bookers_today.length > 0 && (
+                                <Button size="sm" variant="outline" asChild>
+                                    <Link href={reorder()}>What to order</Link>
+                                </Button>
+                            )}
+                        </CardHeader>
+                        <CardContent>
+                            {summary.bookers_today.length === 0 ? (
+                                <p className="text-sm text-muted-foreground">
+                                    No booker visits today.
+                                </p>
+                            ) : (
+                                <ul className="divide-y text-sm">
+                                    {summary.bookers_today.map((booker) => (
+                                        <li key={booker.id} className="py-2">
+                                            <span className="font-medium">
+                                                {booker.name}
+                                            </span>
+                                            {booker.phone && (
+                                                <span className="ml-2 text-muted-foreground">
+                                                    {booker.phone}
+                                                </span>
+                                            )}
+                                            <div className="text-xs text-muted-foreground">
+                                                {booker.brands.join(', ')}
+                                            </div>
+                                        </li>
+                                    ))}
+                                </ul>
+                            )}
+                        </CardContent>
+                    </Card>
+
+                    <Card>
+                        <CardHeader className="flex flex-row items-center justify-between">
+                            <CardTitle>Running low</CardTitle>
+                            <Button size="sm" variant="outline" asChild>
+                                <Link
+                                    href={inventoryIndex({
+                                        query: { low_stock: 1 },
+                                    })}
+                                >
+                                    View all
+                                </Link>
+                            </Button>
+                        </CardHeader>
+                        <CardContent>
+                            {summary.low_stock.items.length === 0 ? (
+                                <p className="text-sm text-muted-foreground">
+                                    Stock levels look good.
+                                </p>
+                            ) : (
+                                <ul className="divide-y text-sm">
+                                    {summary.low_stock.items.map((item) => (
+                                        <li
+                                            key={item.id}
+                                            className="flex justify-between py-2"
+                                        >
+                                            <span>{item.name}</span>
+                                            <span className="text-muted-foreground">
+                                                {formatStock(
+                                                    item.stock_units,
+                                                    item.loose_pieces,
+                                                    item.unit ?? undefined,
+                                                )}
+                                            </span>
+                                        </li>
+                                    ))}
+                                </ul>
+                            )}
+                        </CardContent>
+                    </Card>
+                </div>
+
+                {summary.khata && summary.khata.overdue_count > 0 && (
+                    <p className="rounded-md border border-destructive/40 bg-destructive/5 p-3 text-sm">
+                        {summary.khata.overdue_count} khata customer
+                        {summary.khata.overdue_count === 1
+                            ? ' has'
+                            : 's have'}{' '}
+                        missed their payment date.{' '}
+                        <Link
+                            href={khataIndex()}
+                            className="font-medium underline underline-offset-4"
+                        >
+                            See who
+                        </Link>
+                    </p>
+                )}
             </div>
         </>
     );
