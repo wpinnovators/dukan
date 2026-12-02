@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources;
 
+use App\Http\Resources\Concerns\ResolvesNestedResources;
 use App\Models\Brand;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -11,6 +12,8 @@ use Illuminate\Http\Resources\Json\JsonResource;
  */
 class BrandResource extends JsonResource
 {
+    use ResolvesNestedResources;
+
     /**
      * @return array<string, mixed>
      */
@@ -24,8 +27,8 @@ class BrandResource extends JsonResource
             'notes' => $this->notes,
             'is_active' => $this->is_active,
             'products_count' => $this->whenCounted('products'),
-            'bookers' => BookerResource::collection($this->whenLoaded('bookers')),
-            'suppliers' => SupplierResource::collection($this->whenLoaded('suppliers')),
+            'bookers' => $this->nested('bookers', BookerResource::class, $request),
+            'suppliers' => $this->nested('suppliers', SupplierResource::class, $request),
         ];
     }
 }

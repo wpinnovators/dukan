@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources;
 
+use App\Http\Resources\Concerns\ResolvesNestedResources;
 use App\Models\StockMovement;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -11,6 +12,8 @@ use Illuminate\Http\Resources\Json\JsonResource;
  */
 class StockMovementResource extends JsonResource
 {
+    use ResolvesNestedResources;
+
     /**
      * @return array<string, mixed>
      */
@@ -26,7 +29,7 @@ class StockMovementResource extends JsonResource
             'note' => $this->note,
             'occurred_at' => $this->occurred_at->toIso8601String(),
             'user' => $this->whenLoaded('user', fn () => $this->user ? ['id' => $this->user->id, 'name' => $this->user->name] : null),
-            'product' => new ProductResource($this->whenLoaded('product')),
+            'product' => $this->nested('product', ProductResource::class, $request),
         ];
     }
 }

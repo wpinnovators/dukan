@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources;
 
+use App\Http\Resources\Concerns\ResolvesNestedResources;
 use App\Models\Product;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -11,6 +12,8 @@ use Illuminate\Http\Resources\Json\JsonResource;
  */
 class ProductResource extends JsonResource
 {
+    use ResolvesNestedResources;
+
     /**
      * @return array<string, mixed>
      */
@@ -34,9 +37,9 @@ class ProductResource extends JsonResource
             'reorder_level_units' => $this->reorder_level_units,
             'is_low_stock' => $this->reorder_level_units > 0 && $this->stock_units <= $this->reorder_level_units,
             'is_active' => $this->is_active,
-            'brand' => new BrandResource($this->whenLoaded('brand')),
-            'category' => new CategoryResource($this->whenLoaded('category')),
-            'unit' => new UnitResource($this->whenLoaded('unit')),
+            'brand' => $this->nested('brand', BrandResource::class, $request),
+            'category' => $this->nested('category', CategoryResource::class, $request),
+            'unit' => $this->nested('unit', UnitResource::class, $request),
         ];
     }
 }

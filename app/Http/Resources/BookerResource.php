@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources;
 
+use App\Http\Resources\Concerns\ResolvesNestedResources;
 use App\Models\Booker;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -12,6 +13,8 @@ use Illuminate\Http\Resources\Json\JsonResource;
  */
 class BookerResource extends JsonResource
 {
+    use ResolvesNestedResources;
+
     /**
      * @return array<string, mixed>
      */
@@ -28,7 +31,7 @@ class BookerResource extends JsonResource
             'visit_day_names' => $days->map(fn (int $day) => Carbon::create()->startOfWeek(Carbon::SUNDAY)->addDays($day)->englishDayOfWeek),
             'notes' => $this->notes,
             'is_active' => $this->is_active,
-            'brands' => BrandResource::collection($this->whenLoaded('brands')),
+            'brands' => $this->nested('brands', BrandResource::class, $request),
         ];
     }
 }
