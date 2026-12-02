@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\V1\BrandController;
 use App\Http\Controllers\Api\V1\CashClosingController;
 use App\Http\Controllers\Api\V1\CategoryController;
 use App\Http\Controllers\Api\V1\DeliveryController;
+use App\Http\Controllers\Api\V1\HomeExpenseController;
 use App\Http\Controllers\Api\V1\InventoryController;
 use App\Http\Controllers\Api\V1\KhataAccountController;
 use App\Http\Controllers\Api\V1\PayableController;
@@ -65,6 +66,14 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
         Route::post('cash-closings', [CashClosingController::class, 'store'])->name('cash.store');
         Route::get('cash-closings/{cash_closing}', [CashClosingController::class, 'show'])->name('cash.show');
         Route::post('cash-closings/{cash_closing}/finalize', [CashClosingController::class, 'finalize'])->name('cash.finalize');
+
+        // Home expenses
+        Route::get('home-expenses', [HomeExpenseController::class, 'index'])->name('home.index');
+        Route::post('home-expenses/items', [HomeExpenseController::class, 'storeItems'])->name('home.items');
+        Route::post('home-expenses/cash', [HomeExpenseController::class, 'storeCash'])->name('home.cash');
+        Route::get('home-expenses/{home_expense}', [HomeExpenseController::class, 'show'])->name('home.show');
+        Route::delete('home-expenses/{home_expense}', [HomeExpenseController::class, 'destroy'])->name('home.destroy');
+        Route::get('reports/home-expenses', [HomeExpenseController::class, 'report'])->name('reports.home');
 
         // Settings
         Route::get('settings', [SettingsController::class, 'show'])->name('settings.show');

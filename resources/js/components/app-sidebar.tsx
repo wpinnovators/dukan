@@ -3,6 +3,7 @@ import {
     Banknote,
     BookUser,
     ClipboardList,
+    House,
     LayoutGrid,
     ListChecks,
     Package,
@@ -34,6 +35,7 @@ import { index as bookersIndex } from '@/routes/admin/bookers';
 import { index as brandsIndex } from '@/routes/admin/brands';
 import { index as cashIndex } from '@/routes/admin/cash';
 import { index as deliveriesIndex } from '@/routes/admin/deliveries';
+import { index as homeIndex } from '@/routes/admin/home';
 import { index as inventoryIndex } from '@/routes/admin/inventory';
 import { index as khataIndex } from '@/routes/admin/khata';
 import { index as payablesIndex } from '@/routes/admin/payables';
@@ -72,6 +74,12 @@ const navGroups: NavGroup[] = [
                 href: khataIndex(),
                 icon: BookUser,
                 permission: 'khata.manage',
+            },
+            {
+                title: 'Home expenses',
+                href: homeIndex(),
+                icon: House,
+                permission: 'home.record_items',
             },
         ],
     },

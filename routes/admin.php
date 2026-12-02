@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\BookerController;
 use App\Http\Controllers\Admin\BrandController;
 use App\Http\Controllers\Admin\CashClosingController;
 use App\Http\Controllers\Admin\DeliveryController;
+use App\Http\Controllers\Admin\HomeExpenseController;
 use App\Http\Controllers\Admin\InventoryController;
 use App\Http\Controllers\Admin\KhataController;
 use App\Http\Controllers\Admin\LookupController;
@@ -54,6 +55,13 @@ Route::middleware(['auth', 'verified'])->prefix('admin')->name('admin.')->group(
     Route::get('cash/count', [CashClosingController::class, 'create'])->name('cash.create');
     Route::post('cash', [CashClosingController::class, 'store'])->name('cash.store');
     Route::post('cash/{cash_closing}/finalize', [CashClosingController::class, 'finalize'])->name('cash.finalize');
+
+    // Home expenses
+    Route::get('home', [HomeExpenseController::class, 'index'])->name('home.index');
+    Route::get('home/items', [HomeExpenseController::class, 'create'])->name('home.create');
+    Route::post('home/items', [HomeExpenseController::class, 'storeItems'])->name('home.items');
+    Route::post('home/cash', [HomeExpenseController::class, 'storeCash'])->name('home.cash');
+    Route::delete('home/{home_expense}', [HomeExpenseController::class, 'destroy'])->name('home.destroy');
 
     // Shop settings
     Route::get('shop-settings', [ShopSettingsController::class, 'edit'])->name('shop-settings.edit');

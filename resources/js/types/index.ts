@@ -1,6 +1,7 @@
 export type * from './auth';
 export type * from './cash';
 export type * from './catalog';
+export type * from './home';
 export type * from './inventory';
 export type * from './khata';
 export type * from './purchasing';
