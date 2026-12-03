@@ -9,7 +9,8 @@
 #   current -> releases/<id>
 # The sub-domain document root ($PUBLIC_PATH) is a link to current/public.
 #
-# Required env: APP_BASE, PUBLIC_PATH, RELEASE_ID. Optional: KEEP_RELEASES (5), PHP_BIN (auto-detected).
+# Required env: APP_BASE, PUBLIC_PATH, RELEASE_ID.
+# Optional: KEEP_RELEASES (5), PHP_BIN (auto-detected), SEED_DEMO ("true" loads demo data once).
 
 set -euo pipefail
 
@@ -85,6 +86,11 @@ log "Running database migrations"
 log "Seeding roles, permissions and units (safe to repeat)"
 "${PHP}" artisan db:seed --class='Database\Seeders\RolesAndPermissionsSeeder' --force --no-interaction
 "${PHP}" artisan db:seed --class='Database\Seeders\UnitSeeder' --force --no-interaction
+
+if [ "${SEED_DEMO:-}" = "true" ]; then
+    log "Loading demo data (only the first time; GitHub variable SEED_DEMO=true)"
+    "${PHP}" artisan dukan:demo-data --force --no-interaction
+fi
 
 log "Caching config, routes, views and events"
 "${PHP}" artisan optimize --no-interaction

@@ -19,5 +19,10 @@ class DatabaseSeeder extends Seeder
             ShopStaffSeeder::class,
             UnitSeeder::class,
         ]);
+
+        // Locally, "migrate:fresh --seed" also loads the demo data.
+        if (app()->environment('local')) {
+            $this->call(DemoSeeder::class);
+        }
     }
 }

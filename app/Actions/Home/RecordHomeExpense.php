@@ -17,7 +17,7 @@ class RecordHomeExpense
     /**
      * Items taken home: valued at the current sale price per piece and removed from stock.
      *
-     * @param  list<array{product_id: int, quantity: int, unit?: string|null}>  $items  unit = "piece" (default) or "unit" (whole box/carton)
+     * @param  array<int, array{product_id: int, quantity: int, unit?: string|null}>  $items  unit = "piece" (default) or "unit" (whole box/carton)
      */
     public function items(string $requestedBy, array $items, User $user, ?string $date = null, ?string $note = null): HomeExpense
     {
@@ -55,6 +55,7 @@ class RecordHomeExpense
                     user: $user,
                     note: __('Home use: :name', ['name' => $requestedBy]),
                     reference: $expense,
+                    occurredAt: $expense->expense_date->isToday() ? now() : $expense->expense_date->setTime(18, 0),
                 );
 
                 $total += $lineTotal;

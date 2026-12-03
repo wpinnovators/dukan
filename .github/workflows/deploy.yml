@@ -137,10 +137,12 @@ jobs:
           SSH_PORT: ${{ secrets.SSH_PORT }}
           SSH_USER: ${{ secrets.SSH_USER }}
           PHP_BIN: ${{ vars.PHP_BIN }}
+          # Set the repository variable SEED_DEMO=true to load demo data on the server (only once).
+          SEED_DEMO: ${{ vars.SEED_DEMO }}
         run: |
           sshpass -e ssh -p "${SSH_PORT}" -o StrictHostKeyChecking=accept-new -o ServerAliveInterval=30 \
             "${SSH_USER}@${SSH_HOST}" \
-            "APP_BASE='${APP_BASE}' PUBLIC_PATH='${PUBLIC_PATH}' KEEP_RELEASES='${KEEP_RELEASES}' RELEASE_ID='$(date -u +%Y%m%d%H%M%S)-${GITHUB_SHA::7}' PHP_BIN='${PHP_BIN}' bash '${APP_BASE}/.deploy-upload/remote-deploy.sh'"
+            "APP_BASE='${APP_BASE}' PUBLIC_PATH='${PUBLIC_PATH}' KEEP_RELEASES='${KEEP_RELEASES}' RELEASE_ID='$(date -u +%Y%m%d%H%M%S)-${GITHUB_SHA::7}' PHP_BIN='${PHP_BIN}' SEED_DEMO='${SEED_DEMO}' bash '${APP_BASE}/.deploy-upload/remote-deploy.sh'"
 
       - name: Smoke test
         run: |

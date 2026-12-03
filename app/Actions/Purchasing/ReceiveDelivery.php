@@ -69,7 +69,7 @@ class ReceiveDelivery
                     user: $user,
                     reference: $delivery,
                     unitCost: $item['unit_cost'],
-                    occurredAt: now(),
+                    occurredAt: $delivery->received_on->isToday() ? now() : $delivery->received_on->setTime(11, 0),
                 );
 
                 $product->forceFill(['cost_price' => $item['unit_cost']])->save();
