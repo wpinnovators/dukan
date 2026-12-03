@@ -1,0 +1,154 @@
+name: Deploy to Hostinger
+
+# Pushing to main builds, tests and deploys to https://dukan.wpvisions.com.
+# Can also be run by hand from the Actions tab ("Run workflow").
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# Never run two deploys at once; a newer push waits for the running one.
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  PHP_VERSION: '8.4'
+  NODE_VERSION: '24'
+  # Where the app lives on the server (outside the web root) …
+  APP_BASE: /home/u449164030/domains/wpvisions.com/dukan_app
+  # … and the sub-domain's document root, which becomes a link to the app's public/ folder.
+  PUBLIC_PATH: /home/u449164030/domains/wpvisions.com/public_html/dukan
+  # How many old releases to keep for rollback.
+  KEEP_RELEASES: '5'
+
+jobs:
+  build-test-deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: https://dukan.wpvisions.com
+
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v4
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ env.PHP_VERSION }}
+          extensions: mbstring, intl, bcmath, pdo_sqlite, pdo_mysql, fileinfo, gd, zip
+          coverage: none
+          tools: composer:v2
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      - name: Cache Composer packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.composer/cache/files
+          key: composer-${{ runner.os }}-${{ hashFiles('composer.lock') }}
+          restore-keys: composer-${{ runner.os }}-
+
+      # ---------------------------------------------------------------- build + test
+      - name: Install PHP dependencies (with dev, for tests)
+        run: composer install --no-interaction --prefer-dist --no-progress
+
+      - name: Prepare CI environment file
+        run: |
+          cp .env.example .env
+          php artisan key:generate --ansi
+
+      - name: Install JS dependencies
+        run: npm ci
+
+      - name: Build front-end assets
+        run: npm run build
+
+      - name: Run tests
+        run: php artisan test --compact
+
+      # ---------------------------------------------------------------- package
+      - name: Reinstall PHP dependencies for production
+        run: |
+          rm -rf vendor
+          composer install --no-dev --no-interaction --prefer-dist --no-progress --optimize-autoloader
+
+      - name: Create release package
+        run: |
+          rm -f .env bootstrap/cache/config.php bootstrap/cache/routes-*.php bootstrap/cache/events.php
+          tar -czf "$RUNNER_TEMP/release.tar.gz" \
+            --exclude='./.git' \
+            --exclude='./.github' \
+            --exclude='./.ddev' \
+            --exclude='./.claude' \
+            --exclude='./.playwright-mcp' \
+            --exclude='./node_modules' \
+            --exclude='./tests' \
+            --exclude='./storage' \
+            --exclude='./public/storage' \
+            --exclude='./public/hot' \
+            --exclude='./.env' \
+            --exclude='./.env.*' \
+            --exclude='./phpunit.xml' \
+            .
+          ls -lh "$RUNNER_TEMP/release.tar.gz"
+
+      # ---------------------------------------------------------------- deploy
+      - name: Install sshpass
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq sshpass
+
+      - name: Upload release to Hostinger
+        env:
+          SSHPASS: ${{ secrets.SSH_PASSWORD }}
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_PORT: ${{ secrets.SSH_PORT }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+          PROD_ENV: ${{ secrets.PROD_ENV }}
+        run: |
+          REMOTE_TMP="${APP_BASE}/.deploy-upload"
+
+          sshpass -e ssh -p "${SSH_PORT}" -o StrictHostKeyChecking=accept-new -o ServerAliveInterval=30 \
+            "${SSH_USER}@${SSH_HOST}" "mkdir -p '${REMOTE_TMP}'"
+          sshpass -e scp -P "${SSH_PORT}" -o StrictHostKeyChecking=accept-new \
+            "$RUNNER_TEMP/release.tar.gz" deploy/remote-deploy.sh \
+            "${SSH_USER}@${SSH_HOST}:${REMOTE_TMP}/"
+
+          # Optional: the production .env kept as a GitHub secret (PROD_ENV) is uploaded on every deploy.
+          if [ -n "${PROD_ENV}" ]; then
+            umask 077
+            printf '%s\n' "${PROD_ENV}" > "$RUNNER_TEMP/production.env"
+            sshpass -e scp -P "${SSH_PORT}" -o StrictHostKeyChecking=accept-new \
+              "$RUNNER_TEMP/production.env" "${SSH_USER}@${SSH_HOST}:${REMOTE_TMP}/production.env"
+            rm -f "$RUNNER_TEMP/production.env"
+          fi
+
+      - name: Activate release on Hostinger
+        env:
+          SSHPASS: ${{ secrets.SSH_PASSWORD }}
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_PORT: ${{ secrets.SSH_PORT }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+          PHP_BIN: ${{ vars.PHP_BIN }}
+        run: |
+          sshpass -e ssh -p "${SSH_PORT}" -o StrictHostKeyChecking=accept-new -o ServerAliveInterval=30 \
+            "${SSH_USER}@${SSH_HOST}" \
+            "APP_BASE='${APP_BASE}' PUBLIC_PATH='${PUBLIC_PATH}' KEEP_RELEASES='${KEEP_RELEASES}' RELEASE_ID='$(date -u +%Y%m%d%H%M%S)-${GITHUB_SHA::7}' PHP_BIN='${PHP_BIN}' bash '${APP_BASE}/.deploy-upload/remote-deploy.sh'"
+
+      - name: Smoke test
+        run: |
+          for attempt in 1 2 3; do
+            status=$(curl -s -o /dev/null -w '%{http_code}' https://dukan.wpvisions.com/login || true)
+            echo "Attempt ${attempt}: /login returned ${status}"
+            [ "${status}" = "200" ] && exit 0
+            sleep 5
+          done
+          echo "::error::https://dukan.wpvisions.com/login did not return 200 after deploy"
+          exit 1
